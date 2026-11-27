@@ -1,8 +1,12 @@
-' Shared look for every Phase-1 diagram: plain, standard UML, readable when projected.
+' Shared look for every diagram: plain, standard UML, readable when projected.
+' linetype ortho = straight lines with right-angle bends only (no curved lines).
 skinparam dpi 200
-skinparam defaultFontName Calibri
-skinparam defaultFontSize 15
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 20
 skinparam shadowing false
 skinparam roundCorner 12
-skinparam ArrowColor #1F2A30
-skinparam ArrowThickness 1.3
+skinparam linetype ortho
+' Lines are near-black and thick: thin grey lines disappear on a projector (student, 2026-11-24).
+skinparam ArrowColor #111111
+skinparam ArrowThickness 3
+skinparam ArrowFontSize 18

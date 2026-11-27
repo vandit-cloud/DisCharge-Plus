@@ -2,11 +2,7 @@
 
 **A post-discharge continuity-of-care platform for rural & remote patients.**
 
-Built for **TetraTHON 2026** (Navrachana Innovation Foundation, Navrachana University, Vadodara) — Indo-French AI Innovation Sprint, under the Franco-Indian Year of Innovation, in collaboration with ISEN Méditerranée, France.
-
-- **Track:** A — HealthTech
-- **Problem Statement:** 2 — *AI-Based Continuity of Care Platform for Rural & Remote Patients*
-- **Submitted as:** Minor Project
+- **Submitted as:** BCA Semester 5 Minor Project, Ahmedabad Institute of Technology (GTU)
 
 ---
 

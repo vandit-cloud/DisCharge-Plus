@@ -1,7 +1,9 @@
+import { timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcrypt';
+import { env } from '../config/env.js';
 import { signToken } from '../middleware/auth.js';
 import { Patient, User } from '../models/index.js';
-import { conflict, unauthorized } from '../utils/httpError.js';
+import { HttpError, conflict, unauthorized } from '../utils/httpError.js';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -38,6 +40,38 @@ export async function register(input) {
     await User.deleteOne({ _id: user._id }); // no half-registered accounts
     throw err;
   }
+}
+
+/** Same length and same bytes, compared in constant time so the code cannot be guessed letter by letter. */
+function sameCode(given, expected) {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Clinician self-registration: one User (role = clinician), no Patient profile.
+ * A clinician account can see patient data, so the hospital's access code is required;
+ * without CLINICIAN_SIGNUP_CODE on the server, clinician sign-up is switched off.
+ */
+export async function registerClinician(input) {
+  if (!env.clinicianSignupCode) {
+    throw new HttpError(403, 'SIGNUP_CLOSED', 'Clinician sign-up is switched off on this server');
+  }
+  if (!sameCode(input.hospitalCode, env.clinicianSignupCode)) {
+    throw new HttpError(403, 'WRONG_HOSPITAL_CODE', 'The hospital access code is wrong', { hospitalCode: 'Wrong code' });
+  }
+  if (await User.exists({ phone: input.phone })) {
+    throw conflict('PHONE_TAKEN', 'This mobile number is already registered');
+  }
+  const user = await User.create({
+    fullName: input.fullName,
+    phone: input.phone,
+    passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
+    role: 'clinician',
+    preferredLanguage: input.preferredLanguage,
+  });
+  return session(user);
 }
 
 export async function login({ phone, password }) {

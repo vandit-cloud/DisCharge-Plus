@@ -1,0 +1,15 @@
+{
+  "name": "ait-devops-demo",
+  "version": "1.0.0",
+  "description": "Small Express app used in the DevOps lab practicals",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "prom-client": "^15.1.3",
+    "redis": "^4.7.0"
+  }
+}

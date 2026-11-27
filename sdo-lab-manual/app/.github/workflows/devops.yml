@@ -1,0 +1,63 @@
+# Practical 15: test -> build image -> deploy to Kubernetes -> smoke test
+name: DevOps pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker build --build-arg APP_VERSION=1.0.${{ github.run_number }} -t ait-devops-demo:ci .
+      - name: Save the image
+        run: docker save ait-devops-demo:ci | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar.gz
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - name: Load the image
+        run: gunzip -c image.tar.gz | docker load
+      - name: Create a Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: ci
+      - name: Deploy
+        run: |
+          kind load docker-image ait-devops-demo:ci --name ci
+          kubectl apply -f k8s/
+          kubectl set image deployment/ait-demo app=ait-devops-demo:ci
+          kubectl rollout status deployment/ait-demo --timeout=120s
+          kubectl get pods -o wide
+      - name: Smoke test
+        run: |
+          kubectl port-forward service/ait-demo 8080:80 &
+          sleep 5
+          curl -sf http://localhost:8080/api/health
+          echo
+          curl -sf http://localhost:8080/api/info

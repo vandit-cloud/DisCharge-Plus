@@ -1,0 +1,4 @@
+site_title: AIT DevOps Lab
+packages:
+  - nginx
+  - curl

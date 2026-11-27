@@ -14,9 +14,9 @@
 **DisCharge+** is a post-discharge continuity-of-care platform for rural and remote patients
 in Gujarat. It turns a hospital discharge into a tracked care plan: follow-ups and dose schedules
 are generated, the patient marks doses and reports symptoms in their own language, and a
-rule engine escalates red flags to a clinician's triaged queue. Built for **TetraTHON 2026**
-(Navrachana University, Vadodara, with ISEN Méditerranée), **Track A HealthTech, Problem
-Statement 2**, and submitted as a **BCA Semester 5 minor project**.
+rule engine escalates red flags to a clinician's triaged queue. Submitted as a **BCA Semester 5
+minor project** (it began as a TetraTHON 2026 entry; that link was dropped on 2026-11-24 because the
+project has changed a lot since).
 
 ## 2. How the AI assistant must behave on this project
 
@@ -176,7 +176,7 @@ Key rules:
 
 ## 9. Next steps (in order)
 
-0. Deck is on the FINAL PDF (26 slides, 2026-11-20). Deployed + Atlas reseeded 2026-11-20. Still: rebuild the APK (redesign not in it yet), reseed Atlas again 1-2 days before the demo, align `01-project-profile.md` with the title.
+0. Deck is on the FINAL PDF (28 slides since 2026-11-24: two use case + two sequence slides). Deployed + Atlas reseeded 2026-11-20. Still: rebuild the APK (redesign not in it yet), reseed Atlas again 1-2 days before the demo, align `01-project-profile.md` with the title.
    Project report done (`docs/documentation/`): student checks names/guide, hand-fills certificate date/place/signatures.
 1. Student reads the code in the order listed in `LEARNING_LOG.md` (2026-09-30 entry) and reviews `DECISIONS.md`.
 2. ~~First git commit~~ and ~~deploy~~ done (Oct 2026); reseed Atlas before each live demo (demo data ages).
@@ -464,3 +464,91 @@ Key rules:
   and 199 urgent escalations had piled up. After: Kantaben 6 doses today, Bhavna 5, 1 emergency + 7 urgent open.
   APK and site verified against the same live API (APK origin `https://localhost` passes CORS). The APK on disk predates the
   redesign: rebuild with `npm run build:android` + `gradlew assembleDebug`.
+
+### 2026-11-21 / 2026-11-23 — Diagrams made legible (deck + report)
+- 11-21 (unlogged until now): `_style.iuml` font Calibri -> Times New Roman; TetraTHON sentence dropped from the report intro.
+- 11-23, student: diagrams "not legible", use case flow confusing, no curved lines in UML, remove the guide under every
+  diagram, make them big enough to project. Done:
+  - **Use cases** redrawn by a new hand-placed script `diagrams/usecase_draw.py` (SVG -> headless Chrome, like `er_chen.py`):
+    actor left | actor's use cases (two staggered columns, read top to bottom) | system use cases (include/extend) | Scheduler.
+    Straight segments only. `usecase*.puml` and the combined `usecase.png` deleted. The deck now has **two** use case
+    slides (Patient, Clinician) -> **27 slides**; `audit_decks.py` expects "Use Case Diagram" twice. Report rotates both.
+  - **No curves**: `_style.iuml` sets `linetype ortho` for all PlantUML diagrams; flowchart already `splines=ortho`.
+    Architecture edge labels removed (ortho put them on top of boxes); "HTTPS / REST (JSON)" moved into the API Client box.
+  - **Guides removed**: the caption line under every deck diagram (its text moved to the speaker notes); the ER Legend +
+    "Entities and Attributes" cards and its title box. In-diagram titles removed from activity/sequence/architecture.
+  - **Bigger**: per-file font overrides removed (shared 20 pt, Times New Roman); flowchart 20/18 pt; ER fully re-placed
+    (all 64 attributes kept, closer to their entities, attribute text 22 -> 40 px, auto-trimmed margins; 0 overlaps).
+    Deck diagram area enlarged (no caption). Approx. text size on a slide now: use cases ~16 pt, sequence 12-14, activity
+    10-14, architecture ~13, class ~9, ER ~7 (was ~3). ER and both use cases are rotated in the report.
+- Deck audit: 0 problems. Report rebuilt (40 pages, Word). No app code changed; not committed.
+- Later 11-23: **activity diagrams** redrawn as swimlanes by a new hand-placed script `diagrams/activity_draw.py`
+  (`activity*.puml` deleted). All three start with Open app -> Has an account? -> [No] sign up (patient; account is
+  created and logged in) / ask hospital admin (clinician: no self sign-up in the code) -> [Yes] login with a
+  "[No] show error" retry loop. The menu choice is now a decision diamond with [guards] (the old fork bar wrongly meant
+  "in parallel"); fork/join is kept only where things really run in parallel (patient message + clinician work).
+- **Class diagram 11 vs data dictionary 9**: not an error. 9 classes = the 9 Mongoose models/collections = 9 DD tables;
+  RuleEngine (`ruleEngine.js`) and NoShowModel (`noShowService.js`) are logic-only and store nothing. They are now
+  marked `<<service>>` (amber) and the slide notes say why. `audit_decks.py` class regex accepts stereotypes.
+- Report rebuilt (40 pages). **Deck NOT rebuilt**: the student had the .pptx open (locked). Run
+  `python docs/presentation/build_decks.py` after closing PowerPoint.
+
+### 2026-11-24 - Diagram lines, screenshots, no TetraTHON, report synced with the deck, Arial
+- Student: sequence and activity diagrams faint and incomplete, must start from login / sign up; remove "How it works";
+  bigger screenshots; drop TetraTHON everywhere; apply the deck changes to the report; deck fonts change per device.
+- **Lines**: `_style.iuml` arrows near-black, 3 px; new `_sequence_style.iuml` (dark 2.5 px lifelines via a `<style>`
+  block, thick frames). `activity_draw.py` lines 7 px, borders 5 px; the branches on the right of the patient and
+  clinician swimlanes now join one bus line down to the merge (before, four of them ended in mid-air = "incomplete").
+- **Sequence** starts with sign up / log in (alt: sign up | loop log in until correct, opt error; JWT). One diagram on
+  two pages with `newpage`: `sequence.png` (1-11) + `sequence_001.png` (12-31), so the deck has **two sequence slides
+  -> 28 slides**; audit expects it. `sequence-noshow.puml` starts with the clinician log in.
+- **Screenshots**: "How it works" heading gone; the 10.n heading moved into the side panel; image area sized to the
+  screenshots at full height (5.95 in), panel >= 3.5 in, text 20/18/16 pt picked by measured Arial fit.
+- **Fonts**: Calibri -> **Arial** everywhere incl. both themes and the college title slide (Arial + Times New Roman = 2
+  fonts). Calibri is missing on Linux / LibreOffice / some lab PCs, which is why the text moved. Embedding was tried:
+  PowerPoint does not embed core fonts, so not needed.
+- **TetraTHON** removed from the deck (slide 1 notes, reference [20]), README, docs/README, 01, 09, 10. Only internal
+  notes (CLAUDE.md, this file) still mention it.
+- **Report** now imports `SCREENS`, `LIMITATIONS`, `FUTURE`, `shot_image` from `build_decks.py`: same 12 screens, crops
+  and 3-4 lines per screen (bigger phone pairs), deck's 6 limitations + 6 future items, new Conclusion in ch. 7,
+  clinical guideline references added, both sequence pages. Built (.docx); **Word step not run** (Office COM said
+  "Class not registered", ClickToRunSvc missing), so the PDF is stale and index page numbers show "#".
+- Audit 0 problems; 98/98 server tests; client builds. No app code changed; not committed.
+- Later 11-24: the student removed MS 365 and uses **WPS Office**. WPS registers `KWPS.Application` (Writer) and
+  `KWPP.Application` (Presentation) with the Word / PowerPoint object model; `finish_in_word.ps1` now falls back to
+  WPS. Report finished with it: **43 pages**, index page numbers filled, PDF regenerated (first screenshot pair made
+  smaller so its bullets stay on the page). Deck slides exported through WPS and checked: everything fits.
+- **2026-11-26** Phase-1 deck section 10: the student asked for larger screenshots and no description panel. `screenshot_slide`
+  now fills the slide body (images centred, 6.25 in tall); the "10.n Screen name" sits on the right of the title row;
+  the 3-4 explanation lines moved to each slide's speaker notes (`SCREENS` unchanged, so the report is unaffected).
+  Decks rebuilt, audit 0 problems, checked via WPS export. No app code changed; not committed.
+
+### 2026-11-27 — Deck: deformed tables on phones, data dictionary per entity, screenshots
+- Student: Project Profile (and other slides) look deformed on other devices (phone photo: rows overprint each
+  other); data dictionary must be 4-column tables per entity like the report; screenshots need typed dummy data,
+  a "Clinician / Patient side" title, clinician first with its own login, no captions or notes.
+- **Cause found:** python-pptx stored every table row at its minimum (0.4 in). PowerPoint/WPS grow rows on open,
+  but phone viewers draw the stored height, so multi-line cells overprinted the rows below. Also many lines filled
+  ~95 % of their width (rewrap on a slightly wider font) and the Tools row lined up columns with spaces.
+- **Fixed in `build_decks.py`:** `line_count()` measures text with Arial metrics; `table()` stores each row at the
+  height its text needs; Tools row = one group per line; tight lines shortened (objectives, project type, one
+  limitation, two future-scope headings, three reference URLs); leftover Calibri `panose` removed from the theme.
+- **`audit_decks.py`** new checks: rows stored too short (old committed deck: 9 rows; now 0), lines that rewrap at
+  92 % width (`SLACK`); section order now allows runs (Data Dictionary, screenshots) and clinician-before-patient.
+- **Data dictionary:** `DATA_DICTIONARY` (Field Name | Data Type | Constraint | Description) moved from
+  `build_report.py` into `build_decks.py` (report imports it; assert keeps it equal to `DD`). Deck: 5 slides
+  (`DD_PAGES`), one table per entity, 16 pt, every value on one line.
+- **Screenshots:** retaken with typed dummy data (nothing saved): `login-clinician.png` (new), `login.png`,
+  `register.png` (Ramesh Patel, Anand…), `plan-editor.png` (Bharat Thakor, furosemide + metformin). `DECK_SCREENS`:
+  9 clinician slides (login … new plan in 2 parts), then 6 patient (login, registration in two halves side by side, …).
+  Titles "Clinician Side: …" / "Patient Side: …"; no captions, no speaker notes. Deck now **35 slides**.
+- Audit 0 problems; checked through WPS export. No app code changed (tests/build not needed). **Report not rebuilt**
+  (its screenshot files changed: run build_report.py + finish_in_word.ps1 when wanted). Local DB: the API's startup
+  sweep marked 479 old doses missed: `npm run seed` before a local demo. Not committed.
+- **Later 11-27: clinician registration built (B19).** Student: "add a register page for clinician too".
+  `/register/clinician` (`client/src/pages/ClinicianRegister.jsx`, link under the login form), server
+  `POST /api/auth/register-clinician` with hospital access code `CLINICIAN_SIGNUP_CODE` (local + example:
+  `AIT-HOSPITAL-2026`; **must be set on Render** or clinician sign-up stays off). 4 new tests -> 102/102; i18n 154 keys
+  (hi/gu wording needs a native check); client build OK. Browser-checked: wrong code refused, right code opens /d.
+  Screenshots `register-clinician.png` (new) and both login shots retaken (they now show the clinician link); deck gets
+  "Clinician Side: Registration" after the login slide (36 slides). Local DB reseeded afterwards. Not committed.

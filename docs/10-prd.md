@@ -17,7 +17,7 @@
 | Item | Detail |
 |---|---|
 | Product | DisCharge+: Post-Discharge Continuity-of-Care Platform for Rural Patients |
-| Release | MVP (BCA Sem 5 minor project demo + TetraTHON 2026, Track A, PS 2) |
+| Release | MVP (BCA Sem 5 minor project demo) |
 | Team | Vandit Doshi (lead: backend, data model, rule engine) · Smit Gajera (partner: React pages) |
 | Guide | Prof. Meeta Ahuja, AIT (GTU) |
 | Timeline | 10 build weeks + 2 buffer weeks |

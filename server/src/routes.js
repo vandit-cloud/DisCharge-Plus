@@ -57,6 +57,20 @@ export function createRouter() {
   router.post('/auth/register', validate(schemas.registerSchema), async (req, res) => {
     res.status(201).json(await auth.register(req.valid.body));
   });
+  // Clinician sign-up: 10 wrong hospital codes per IP per 15 minutes, so the code cannot be brute-forced.
+  const signupLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(req.ip),
+    handler: (_req, res) =>
+      res.status(429).json({ error: { code: 'TOO_MANY_ATTEMPTS', message: 'Too many attempts. Try again in 15 minutes' } }),
+  });
+  router.post('/auth/register-clinician', signupLimiter, validate(schemas.clinicianRegisterSchema), async (req, res) => {
+    res.status(201).json(await auth.registerClinician(req.valid.body));
+  });
   router.post('/auth/login', loginLimiter, validate(schemas.loginSchema), async (req, res) => {
     res.json(await auth.login(req.valid.body));
   });

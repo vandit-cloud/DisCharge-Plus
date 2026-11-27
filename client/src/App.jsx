@@ -6,6 +6,7 @@ import { PublicOnly, RequireRole, homeFor } from './components/RequireRole.jsx';
 import { useAuth } from './lib/auth.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import ClinicianRegister from './pages/ClinicianRegister.jsx';
 import CarePlan from './pages/patient/CarePlan.jsx';
 import FollowUps from './pages/patient/FollowUps.jsx';
 import Home from './pages/patient/Home.jsx';
@@ -25,6 +26,7 @@ export default function App() {
       <Route element={<PublicOnly />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/clinician" element={<ClinicianRegister />} />
       </Route>
 
       <Route element={<RequireRole role="patient" />}>

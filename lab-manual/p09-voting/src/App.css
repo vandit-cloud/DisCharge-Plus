@@ -1,0 +1,29 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f1f3f8; }
+.app { max-width: 720px; margin: 30px auto; background: #fff; padding: 24px; border-radius: 12px;
+       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1); text-align: center; }
+h1 { color: #0b5394; margin-top: 0; }
+
+.tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.tabs button { padding: 8px 24px; border: 1px solid #0b5394; background: #fff; color: #0b5394; border-radius: 20px; cursor: pointer; }
+.tabs button.active { background: #0b5394; color: #fff; }
+
+form input[type="text"], form > input { padding: 10px; width: 60%; border: 1px solid #ccc; border-radius: 6px; }
+.candidates { display: flex; gap: 12px; margin: 18px 0; }
+.candidate { flex: 1; padding: 14px; border: 2px solid #ddd; border-radius: 10px; cursor: pointer;
+             display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.candidate input { display: none; }
+.candidate.selected { border-color: #0b5394; background: #eaf2fb; }
+.avatar { width: 54px; height: 54px; border-radius: 50%; background: #0b5394; color: #fff;
+          font-size: 24px; display: flex; align-items: center; justify-content: center; }
+.candidate small { color: #777; }
+
+.vote-btn, .reset { padding: 10px 30px; border: none; border-radius: 6px; background: #38761d; color: #fff;
+                    font-size: 15px; cursor: pointer; }
+.reset { background: #999; margin-top: 16px; }
+.success { color: #38761d; font-weight: bold; }
+.error { color: #cc0000; font-weight: bold; }
+
+.result-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; text-align: left; }
+.result-row .name { width: 110px; }
+.bar { flex: 1; height: 22px; background: #eee; border-radius: 4px; overflow: hidden; }
+.bar div { height: 100%; background: #0b5394; }

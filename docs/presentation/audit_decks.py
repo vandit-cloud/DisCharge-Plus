@@ -18,23 +18,24 @@ from pptx.util import Pt
 HERE = Path(__file__).resolve().parent
 DIAG = HERE.parent / "diagrams"
 sys.path.insert(0, str(HERE))
-from build_decks import DD  # noqa: E402  single source of truth
+from build_decks import DD, LINE, SLACK, line_count  # noqa: E402  single source of truth
 
-# FINAL PDF order. Section 10 may run over several slides (one per screen), so it is matched as a run.
-PDF_HEAD = ["Project Title", "Project Profile", "System Analysis", "Data Dictionary", "Use Case Diagram",
-            "Class Diagram", "Sequence Diagram", "Activity Diagram", "ER Diagram"]
+# FINAL PDF order. Data Dictionary (one table per entity) and section 10 (one slide per screen) run over several
+# slides, so consecutive slides of those two sections count once.
 PDF_SHOTS = "User Interface Design / Screenshots"
-PDF_TAIL = ["Limitations of the Project", "Future Scope / Further Work", "Conclusion", "References / Bibliography",
-            "THANK YOU"]
+RUNS = {"Data Dictionary", PDF_SHOTS}
+PDF_ORDER = ["Project Profile", "System Analysis", "Data Dictionary", "Use Case Diagram", "Use Case Diagram",
+             "Class Diagram", "Sequence Diagram", "Sequence Diagram", "Activity Diagram", "ER Diagram", PDF_SHOTS,
+             "Limitations of the Project", "Future Scope / Further Work", "Conclusion", "References / Bibliography",
+             "THANK YOU"]
+SHOT_TITLE = re.compile(r"^(Clinician|Patient) Side:")
 MIN_SCREENS = 5  # PDF: "a minimum of 5-7 important screens"
 
 
-def expected_order(n_slides):
-    shots = n_slides - len(PDF_HEAD) - len(PDF_TAIL)
-    if shots < 1:
-        problems.append(f"only {n_slides} slides: no room for the screenshot section")
-        shots = 0
-    return PDF_HEAD + [PDF_SHOTS] * shots + PDF_TAIL
+def section_of(title):
+    if SHOT_TITLE.match(title):
+        return PDF_SHOTS
+    return next((s for s in PDF_ORDER if s.lower() in title.lower()), title or "(no title)")
 
 
 MIN_PT = {"title": 28, "table": 16, "body": 18, "reference": 14}
@@ -55,18 +56,86 @@ def runs_of(slide):
                         yield kind, r
 
 
+def shot_titles(prs):
+    for slide in prs.slides:
+        t = "".join(r.text for k, r in runs_of(slide) if r.font.size and r.font.size >= Pt(28)).strip()
+        if SHOT_TITLE.match(t):
+            yield t
+
+
+def check_wrap_slack(name, i, slide):
+    """A line that only just fits rewraps when another device draws Arial a little wider: the row grows, a word
+    drops onto its own line, and the slide looks deformed. Every paragraph must keep its line count at SLACK."""
+    from pptx.oxml.ns import qn
+    EMU = 914400
+
+    def frames():
+        for sh in slide.shapes:
+            if sh.has_text_frame and sh.text_frame.word_wrap:
+                tf = sh.text_frame
+                yield (sh.width - tf.margin_left - tf.margin_right) / EMU, tf
+            if getattr(sh, "has_table", False) and sh.has_table:
+                cols = [c.width for c in sh.table.columns]
+                for row in sh.table.rows:
+                    for c, cell in enumerate(row.cells):
+                        yield (cols[c] - cell.margin_left - cell.margin_right) / EMU, cell.text_frame
+
+    for width, tf in frames():
+        for p in tf.paragraphs:
+            runs = [(r.text, {"size": r.font.size.pt if r.font.size else 18, "bold": bool(r.font.bold)})
+                    for r in p.runs if r.text]
+            if not runs:
+                continue
+            pPr = p._p.find(qn("a:pPr"))
+            indent = int(pPr.get("marL", 0)) / EMU if pPr is not None else 0
+            w = width - indent
+            if line_count(runs, w * SLACK, 18) != line_count(runs, w, 18):
+                text = "".join(t for t, _ in runs)
+                problems.append(f"{name} slide {i}: line fills > {SLACK:.0%} of its box, rewraps on a wider "
+                                f"font: '{text[:60]}'")
+
+
+def check_row_heights(name, i, slide):
+    """Phone viewers and previews draw a table row at the height stored in the file and do not grow it, so a
+    row stored shorter than its text makes the lines overprint the next row. Stored height must be enough."""
+    from pptx.oxml.ns import qn
+    EMU = 914400
+    for sh in slide.shapes:
+        if not (getattr(sh, "has_table", False) and sh.has_table):
+            continue
+        cols = [c.width for c in sh.table.columns]
+        for r, row in enumerate(sh.table.rows):
+            need = 0.0
+            for c, cell in enumerate(row.cells):
+                h = cell.margin_top / EMU + cell.margin_bottom / EMU
+                for p in cell.text_frame.paragraphs:
+                    runs = [(t.text, {"size": t.font.size.pt if t.font.size else 18, "bold": bool(t.font.bold)})
+                            for t in p.runs if t.text]
+                    if not runs:
+                        continue
+                    pPr = p._p.find(qn("a:pPr"))
+                    indent = int(pPr.get("marL", 0)) / EMU if pPr is not None else 0
+                    w = (cols[c] - cell.margin_left - cell.margin_right) / EMU - indent
+                    size = max(o["size"] for _, o in runs)
+                    h += line_count(runs, w, 18) * LINE * size / 72
+                need = max(need, h)
+            if row.height / EMU + 0.01 < need:
+                problems.append(f"{name} slide {i}: table row {r + 1} stored {row.height / EMU:.2f} in, text needs "
+                                f"{need:.2f} in (overprints on phones)")
+
+
 def audit_deck(path, check_order):
     prs = Presentation(str(path))
     print(f"\n=== {path.name}: {len(prs.slides)} slides")
     fonts = Counter()
-    order = expected_order(len(prs.slides)) if check_order else []
+    sections = []
     for i, slide in enumerate(prs.slides, 1):
-        titles = [r.text for k, r in runs_of(slide) if r.font.size and r.font.size >= Pt(28)]
-        print(f"  {i:>2}. {titles[0] if titles else '(no title)'}")
-        if check_order:
-            want = order[i - 1]
-            if i > 1 and not any(want.lower() in t.lower() for t in titles):
-                problems.append(f"{path.name} slide {i}: expected '{want}', found {titles[:1]}")
+        title = "".join(r.text for k, r in runs_of(slide) if r.font.size and r.font.size >= Pt(28)).strip()
+        print(f"  {i:>2}. {title or '(no title)'}")
+        if i > 1:
+            sections.append(section_of(title))
+            check_wrap_slack(path.name, i, slide)
+            check_row_heights(path.name, i, slide)
         if i == 1:
             continue  # college template: its fonts and sizes are the college's own
         for kind, r in runs_of(slide):
@@ -79,10 +148,16 @@ def audit_deck(path, check_order):
             if size < limit:
                 problems.append(f"{path.name} slide {i}: {size:g} pt {kind} text '{r.text[:40]}'")
     if check_order:
-        screens = sum(1 for w in order if w == PDF_SHOTS)
-        print(f"  screenshot slides: {screens}")
+        collapsed = [sec for j, sec in enumerate(sections) if not (sec in RUNS and j and sections[j - 1] == sec)]
+        if collapsed != PDF_ORDER:
+            problems.append(f"{path.name}: section order {collapsed} != FINAL PDF {PDF_ORDER}")
+        screens = sections.count(PDF_SHOTS)
+        sides = [SHOT_TITLE.match(t).group(1) for t in shot_titles(prs)]
+        print(f"  screenshot slides: {screens} ({sides.count('Clinician')} clinician, then {sides.count('Patient')} patient)")
         if screens < MIN_SCREENS:
             problems.append(f"{path.name}: {screens} screenshot slides, the PDF asks for at least {MIN_SCREENS}")
+        if sides != sorted(sides):           # "Clinician" < "Patient": every clinician slide must come first
+            problems.append(f"{path.name}: clinician screenshots must all come before the patient ones")
     print("  fonts on content slides:", dict(fonts))
     if len(fonts) > 1:
         problems.append(f"{path.name}: {len(fonts)} fonts on content slides {list(fonts)}")
@@ -108,7 +183,7 @@ def audit_consistency():
     print(f"  ER entities checked: {len(blocks)} / DD tables: {len(DD)}")
 
     cl = (DIAG / "class.puml").read_text(encoding="utf-8")
-    classes = dict(re.findall(r"^class (\w+) \{(.*?)^\}", cl, re.S | re.M))
+    classes = dict(re.findall(r"^class (\w+)(?: <<\w+>>)? \{(.*?)^\}", cl, re.S | re.M))
     for t, fs in DD.items():
         attrs = set(re.findall(r"^\s*- (\w+) :", classes.get(t, ""), re.M))
         non_fk = {f[0] for f in fs if not f[3].startswith("FK")}
@@ -130,7 +205,7 @@ def audit_consistency():
     print(f"  sequence participants: {participants}; method calls checked: {calls}")
 
     words = {"doctor": 0}
-    for f in ["sequence.puml", "activity.puml", "usecase.puml"]:
+    for f in ["sequence.puml", "activity_draw.py", "usecase_draw.py"]:
         words["doctor"] += len(re.findall(r"\bdoctor\b", (DIAG / f).read_text(encoding="utf-8"), re.I))
     if words["doctor"]:
         problems.append(f"Terminology: 'Doctor' used {words['doctor']}x in diagrams; slides say 'Clinician'")

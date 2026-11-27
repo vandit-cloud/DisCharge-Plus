@@ -18,11 +18,15 @@ then: powershell -File docs/documentation/scripts/finish_in_word.ps1   (fills pa
 import re
 import shutil
 import struct
+import sys
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 DOCS = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(DOCS / "presentation"))
+# Screens, their 3-4 lines, limitations and future scope are written once, in the deck builder.
+from build_decks import DATA_DICTIONARY, FUTURE, LIMITATIONS, SCREENS, shot_image  # noqa: E402
 HERE = DOCS / "documentation"
 TEMPLATE = DOCS / "SAMPLE DOCUMENTATION FILE.docx"
 OUT = HERE / "DisCharge+_Project_Documentation.docx"
@@ -250,107 +254,31 @@ def symbol_table(rows, name_header="Name"):
     return tbl(xml, widths) + para("", after=160)
 
 
-def phone_pair(left, right, chapter_no, text):
-    """Two phone screenshots side by side in a borderless table, one caption."""
+SHOT_MAX_H = 6.6      # screenshot height on a page that also holds the heading, caption and 3-4 lines
+PAIR_MAX_H = 6.1      # two screenshots side by side (phone screens), each with a label underneath
+
+
+def cropped(name, crop):
+    """The deck's crop of a screenshot (trims empty page margins), saved as a PNG for the report."""
+    out = HERE / ".rotated"
+    out.mkdir(exist_ok=True)
+    target = out / f"crop-{name}"
+    shot_image(name, crop).save(target)
+    return target
+
+
+def image_pair(files, chapter_no, text, max_h=PAIR_MAX_H):
+    """Two screenshots side by side in a borderless table, a label under each, one caption."""
     widths = [4513, 4513]
-    row = ("<w:tr><w:trPr><w:cantSplit/></w:trPr>"
-           + cell(para(drawing(SHOTS / f"{left[0]}.png", 2.45, border=True), jc="center", after=40), widths[0], borders=False)
-           + cell(para(drawing(SHOTS / f"{right[0]}.png", 2.45, border=True), jc="center", after=40), widths[1], borders=False)
-           + "</w:tr><w:tr>"
-           + cell(para(run(left[1], italic=True, size=20), jc="center", after=0), widths[0], borders=False)
-           + cell(para(run(right[1], italic=True, size=20), jc="center", after=0), widths[1], borders=False)
-           + "</w:tr>")
+    pics = "".join(cell(para(drawing(f, 3.0, max_height_in=max_h, border=True), jc="center", after=40), w, borders=False)
+                   for (f, _), w in zip(files, widths))
+    labels = "".join(cell(para(run(lab, italic=True, size=20), jc="center", after=0), w, borders=False)
+                     for (_, lab), w in zip(files, widths))
+    row = f"<w:tr><w:trPr><w:cantSplit/></w:trPr>{pics}</w:tr><w:tr>{labels}</w:tr>"
     return tbl([row], widths, borders=False) + caption(chapter_no, text)
 
 
 # ---------------------------------------------------------------- content
-
-DATA_DICTIONARY = [
-    ("User", "Login account of a patient or a clinician", [
-        ("userId", "ObjectId", "Primary Key", "Unique id of the user"),
-        ("fullName", "String(100)", "Not Null", "Full name of the user"),
-        ("phone", "String(13)", "Unique, Not Null", "Login mobile number (+91 and 10 digits)"),
-        ("passwordHash", "String(60)", "Not Null", "bcrypt hash of the password, never plain text"),
-        ("role", "Enum", "Not Null", "patient / clinician"),
-        ("preferredLanguage", "Enum", "Not Null", "en / hi / gu (default en)"),
-        ("isActive", "Boolean", "Not Null", "Account active flag"),
-    ]),
-    ("Patient", "Profile of a patient (one per patient user)", [
-        ("patientId", "ObjectId", "Primary Key", "Unique id of the patient"),
-        ("userId", "ObjectId", "Foreign Key, Unique", "Reference to User (login account)"),
-        ("abhaId", "String(14)", "Unique, Null", "14-digit ABHA health id (optional)"),
-        ("dateOfBirth", "Date", "Not Null", "Date of birth (age is calculated from it)"),
-        ("gender", "Enum", "Not Null", "male / female / other"),
-        ("district", "String(60)", "Not Null", "Home district (used for travel distance)"),
-    ]),
-    ("DischargePlan", "Care plan written by the clinician at discharge", [
-        ("planId", "ObjectId", "Primary Key", "Unique id of the plan"),
-        ("patientId", "ObjectId", "Foreign Key", "Reference to Patient being discharged"),
-        ("clinicianId", "ObjectId", "Foreign Key", "Reference to User (doctor who wrote the plan)"),
-        ("admissionDate", "Date", "Not Null", "Date of admission"),
-        ("dischargeDate", "Date", "Not Null", "Start date of every schedule"),
-        ("primaryDiagnosis", "String(200)", "Not Null", "Main diagnosis"),
-        ("redFlags", "Array[Enum]", "Not Null (1-20)", "Danger signs for this condition"),
-        ("followUpProtocol", "Enum", "Not Null", "cardiac / diabetes / ckd / post_surgical / general"),
-        ("status", "Enum", "Not Null", "active / completed / readmitted / lost_to_followup"),
-    ]),
-    ("Medication", "Medicine master list", [
-        ("medicationId", "ObjectId", "Primary Key", "Unique id of the medicine"),
-        ("genericName", "String(120)", "Unique, Not Null", "Generic name, e.g. metformin"),
-        ("form", "Enum", "Not Null", "tablet / capsule / syrup / injection"),
-        ("strength", "String(30)", "Not Null", "Strength per unit, e.g. 500 mg"),
-    ]),
-    ("Prescription", "One medicine line of a plan (links DischargePlan and Medication)", [
-        ("prescriptionId", "ObjectId", "Primary Key", "Unique id of the prescription line"),
-        ("planId", "ObjectId", "Foreign Key", "Reference to DischargePlan"),
-        ("medicationId", "ObjectId", "Foreign Key", "Reference to Medication"),
-        ("dosage", "String(40)", "Not Null", "Amount per dose, e.g. 1 tablet"),
-        ("frequency", "Enum", "Not Null", "OD / BD / TDS / QID (1-4 doses a day)"),
-        ("timingSlots", "Array[Enum]", "Not Null", "morning / afternoon / evening / night"),
-        ("durationDays", "Number(3)", "Not Null (1-365)", "Number of days to take it"),
-        ("isCritical", "Boolean", "Not Null", "A missed dose raises an escalation"),
-    ]),
-    ("FollowUp", "Follow-up visit, test or call generated from the protocol", [
-        ("followUpId", "ObjectId", "Primary Key", "Unique id of the follow-up"),
-        ("planId", "ObjectId", "Foreign Key", "Reference to DischargePlan"),
-        ("scheduledDate", "Date", "Not Null", "Due date"),
-        ("type", "Enum", "Not Null", "in_person / teleconsult / lab_test / phone_check"),
-        ("description", "String(300)", "Not Null", "e.g. Serum creatinine test"),
-        ("status", "Enum", "Not Null", "scheduled / completed / missed"),
-        ("completedDate", "Date", "Null", "Actual completion date"),
-    ]),
-    ("AdherenceRecord", "One scheduled dose of a prescription", [
-        ("adherenceId", "ObjectId", "Primary Key", "Unique id of the dose"),
-        ("prescriptionId", "ObjectId", "Foreign Key", "Reference to Prescription"),
-        ("scheduledAt", "Date", "Not Null", "Date and time the dose is due"),
-        ("status", "Enum", "Not Null", "pending / taken / missed"),
-        ("recordedAt", "Date", "Null", "When the patient marked it taken"),
-    ]),
-    ("SymptomLog", "Symptom report sent by the patient", [
-        ("symptomLogId", "ObjectId", "Primary Key", "Unique id of the report"),
-        ("patientId", "ObjectId", "Foreign Key", "Reference to Patient"),
-        ("reportedAt", "Date", "Not Null", "Date and time of the report"),
-        ("symptoms", "Array[Enum]", "Not Null (1-10)", "Symptom codes selected"),
-        ("severity", "Number(1)", "Not Null (1-5)", "Overall severity"),
-        ("triageTier", "Enum", "Not Null", "self_care / teleconsult / urgent / emergency"),
-        ("triggeredRules", "Array[String]", "Null", "Ids of the red-flag rules that matched"),
-    ]),
-    ("Escalation", "Alert raised to the clinician", [
-        ("escalationId", "ObjectId", "Primary Key", "Unique id of the escalation"),
-        ("patientId", "ObjectId", "Foreign Key", "Reference to Patient"),
-        ("symptomLogId", "ObjectId", "Foreign Key, Null", "Source report (null for a missed dose)"),
-        ("adherenceId", "ObjectId", "Foreign Key, Null", "Missed dose (null for a symptom report)"),
-        ("assignedClinicianId", "ObjectId", "Foreign Key", "Reference to User (clinician handling it)"),
-        ("source", "Enum", "Not Null", "symptom_log / missed_critical_dose"),
-        ("tier", "Enum", "Not Null", "teleconsult / urgent / emergency"),
-        ("triggeredRules", "Array[String]", "Not Null", "Why it was raised"),
-        ("status", "Enum", "Not Null", "open / acknowledged / resolved"),
-        ("createdAt", "Date", "Not Null", "When it was raised"),
-        ("acknowledgedAt", "Date", "Null", "When a clinician acknowledged it"),
-        ("resolvedAt", "Date", "Null", "When it was closed"),
-        ("notes", "String(1000)", "Null", "Action taken (required to resolve)"),
-    ]),
-]
 
 BIBLIOGRAPHY = [
     ("https://react.dev", "React documentation"),
@@ -367,6 +295,11 @@ BIBLIOGRAPHY = [
      "Joni Hoppen, Medical Appointment No Shows (Kaggle dataset, CC BY-NC-SA 4.0)"),
     ("https://capacitorjs.com/docs", "Capacitor (Android app) documentation"),
     ("https://abdm.gov.in", "Ayushman Bharat Digital Mission (ABHA health id)"),
+    ("https://www.nice.org.uk/guidance", "NICE CG95 Chest pain; CG109 Transient loss of consciousness; NG106 Chronic heart "
+                                         "failure; NG51 Sepsis; NG125 Surgical site infections (red-flag rules)"),
+    ("https://www.escardio.org/Guidelines", "ESC 2021 Guidelines for heart failure"),
+    ("https://diabetesjournals.org/care", "American Diabetes Association, Standards of Care in Diabetes 2025"),
+    ("https://kdigo.org/guidelines/", "KDIGO 2024 Clinical Practice Guideline for CKD"),
     ("https://plantuml.com", "PlantUML (UML diagrams)"),
     ("https://graphviz.org", "Graphviz (ER diagram and flow chart)"),
 ]
@@ -398,9 +331,7 @@ def build_body():
                    "flag appears or a critical medicine dose is missed. The clinician dashboard also uses a ", False),
                   ("machine learning model", True), (" to estimate which patients are likely to miss their next follow-up, so "
                    "the hospital can phone them first.", False)], first_line=True))
-    x.append(body("The project was built for TetraTHON 2026 (Navrachana University, Vadodara, with ISEN Méditerranée), "
-                  "Track A HealthTech, Problem Statement 2: AI-Based Continuity of Care Platform for Rural and Remote "
-                  "Patients, and is submitted as the BCA Semester V minor project."))
+    x.append(body("The project is submitted as the BCA Semester V minor project."))
 
     x.append(section("Module :-"))
     x.append(bullets(["Patient", "Clinician", "System (scheduler, rule engine and prediction)"], num_id=2, level_ind=1080))
@@ -501,7 +432,7 @@ def build_body():
                            ("er-key", "Key attribute (underlined)"), ("er-relationship", "Relationship"),
                            ("er-link", "Link (connector)"), ("er-cardinality", "Cardinality (1, 0..1, 0..N, 1..N)")]))
     x.append(section("3.4 ER DIAGRAM", "S3_4", before=0).replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
-    x.append(figure(DIAGRAMS / "er-chen.png", 3, "E-R diagram of DisCharge+ (9 entities, Chen notation)", max_height_in=8.0))
+    x.append(figure(DIAGRAMS / "er-chen.png", 3, "E-R diagram of DisCharge+ (9 entities, Chen notation)", max_height_in=8.3, turn=True))
 
     # 4 ------------------------------------------------------------ UML
     x.append(chapter("4", "UML DIAGRAM", "S4"))
@@ -511,15 +442,19 @@ def build_body():
                            ("uc-dependency", "Include / Extend relationship")], "Reference Name"))
     x.append(section("4.1 USE CASE DIAGRAM :", "S4_1", before=0).replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
     x.append(label("PATIENT USE CASE :", before=60))
-    x.append(figure(DIAGRAMS / "usecase-patient.png", 4, "Use case diagram: Patient", width_in=5.4, max_height_in=7.6))
+    x.append(figure(DIAGRAMS / "usecase-patient.png", 4, "Use case diagram: Patient", max_height_in=7.9, turn=True))
     x.append(label("CLINICIAN USE CASE :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
-    x.append(figure(DIAGRAMS / "usecase-clinician.png", 4, "Use case diagram: Clinician and the Scheduler",
-                    width_in=5.0, max_height_in=7.8))
+    x.append(figure(DIAGRAMS / "usecase-clinician.png", 4, "Use case diagram: Clinician and the Scheduler", max_height_in=8.1, turn=True))
 
     x.append(section("4.2 SEQUENCE DIAGRAM :", "S4_2", before=0).replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
-    x.append(label("REPORT SYMPTOM → ESCALATION :", before=60))
-    x.append(figure(DIAGRAMS / "sequence.png", 4, "Sequence diagram: a symptom report raises an escalation", max_height_in=8.0, turn=True))
-    x.append(label("VIEW DASHBOARD → NO-SHOW PREDICTION :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
+    # One diagram on two pages (PlantUML newpage): sequence.png = sign up / log in, sequence_001.png = report symptom.
+    x.append(label("PATIENT: SIGN UP / LOG IN :", before=60))
+    x.append(figure(DIAGRAMS / "sequence.png", 4, "Sequence diagram (page 1 of 2): the patient signs up or logs in",
+                    max_height_in=8.0, turn=True))
+    x.append(label("PATIENT: REPORT SYMPTOM → ESCALATION :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
+    x.append(figure(DIAGRAMS / "sequence_001.png", 4, "Sequence diagram (page 2 of 2): a symptom report raises an escalation",
+                    max_height_in=8.0, turn=True))
+    x.append(label("CLINICIAN: LOG IN → DASHBOARD → NO-SHOW PREDICTION :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
     x.append(figure(DIAGRAMS / "sequence-noshow.png", 4, "Sequence diagram: the dashboard predicts follow-up no-show risk",
                     max_height_in=8.0, turn=True))
 
@@ -529,12 +464,12 @@ def build_body():
                            ("act-flow", "Control flow"), ("act-final", "Final node (end)")]))
     x.append(section("4.3 ACTIVITY DIAGRAM :", "S4_3", before=0).replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
     x.append(label("PATIENT ACTIVITY :", before=60))
-    x.append(figure(DIAGRAMS / "activity-patient.png", 4, "Activity diagram: Patient", max_height_in=7.4))
+    x.append(figure(DIAGRAMS / "activity-patient.png", 4, "Activity diagram: Patient (swimlanes)", max_height_in=8.0))
     x.append(label("CLINICIAN ACTIVITY :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
-    x.append(figure(DIAGRAMS / "activity-clinician.png", 4, "Activity diagram: Clinician", max_height_in=7.4))
+    x.append(figure(DIAGRAMS / "activity-clinician.png", 4, "Activity diagram: Clinician (swimlanes)", max_height_in=8.0))
     x.append(label("SYMPTOM REPORT AND ESCALATION (SWIMLANES) :").replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1))
     x.append(figure(DIAGRAMS / "activity.png", 4, "Activity diagram: symptom report and escalation across Patient, System and Clinician",
-                    width_in=5.6, max_height_in=7.6))
+                    max_height_in=8.0))
 
     # 5 ------------------------------------------------------------ Flow chart
     x.append(chapter("5", "FLOW CHART", "S5"))
@@ -550,47 +485,18 @@ def build_body():
     x.append(body("The screenshots below were taken from the running application with the synthetic demo data (no real "
                   "patient data is used). Patient pages are shown at phone size; clinician pages at desktop size.",
                   first_line=False))
-    n = 0
-
-    def shot_title(text, page_break_before=False):
-        nonlocal n
-        n += 1
-        p = label(f"{n} . {text}", before=200)
-        return p.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>", 1) if page_break_before else p
-
-    x.append(shot_title("Login"))
-    x.append(figure(SHOTS / "login.png", 6, "Login page (shared by patients and clinicians)", border=True))
-    x.append(shot_title("Patient registration", True))
-    x.append(figure(SHOTS / "register.png", 6, "Patient registration with language choice and optional ABHA id",
-                    width_in=5.6, max_height_in=7.6, border=True))
-    x.append(shot_title("Patient home", True))
-    x.append(phone_pair(("p-home", "English"), ("p-home-gu", "Gujarati"), 6,
-                        "Patient home: today's doses on the sun path, in English and in Gujarati"))
-    x.append(shot_title("My medicines and my care plan", True))
-    x.append(phone_pair(("p-medicines", "My medicines"), ("p-plan", "My care plan"), 6,
-                        "Medicines with the last 7 days of doses; care plan with the red flags"))
-    x.append(shot_title("Report a symptom", True))
-    x.append(phone_pair(("p-report", "Step 1: choose symptoms"), ("p-severity", "Step 2: how bad is it?"), 6,
-                        "Symptom report: icon buttons, then a 5-level severity scale"))
-    x.append(shot_title("Report result and check-ups", True))
-    x.append(phone_pair(("p-result", "Result: doctor alerted"), ("p-followups", "My check-ups"), 6,
-                        "The red-flag rules raised an escalation; the patient's follow-up list"))
-    x.append(shot_title("Clinician dashboard", True))
-    x.append(figure(SHOTS / "dashboard.png", 6, "Clinician dashboard: attention count, 14-day adherence trend, risk ring, "
-                    "open escalations, whom to phone first (no-show prediction) and overdue follow-ups",
-                    max_height_in=8.4, border=True))
-    x.append(shot_title("Escalation queue", True))
-    x.append(figure(SHOTS / "queue.png", 6, "Escalation queue sorted by tier, then oldest first", border=True))
-    x.append(shot_title("Escalation detail"))
-    x.append(figure(SHOTS / "escalation.png", 6, "Escalation detail: what was reported, which rules fired, acknowledge / resolve",
-                    border=True))
-    x.append(shot_title("Patient list", True))
-    x.append(figure(SHOTS / "patients.png", 6, "Patient list with adherence and risk band", border=True))
-    x.append(shot_title("Patient details", True))
-    x.append(figure(SHOTS / "patient-detail.png", 6, "Patient details: plan, medicines and follow-ups", border=True))
-    x.append(shot_title("New discharge plan", True))
-    x.append(figure(SHOTS / "plan-editor.png", 6, "Discharge plan editor: admission, medicines, red flags and follow-up protocol",
-                    border=True))
+    # Same screens, crops and 3-4 lines as the deck's section 10 (SCREENS in presentation/build_decks.py),
+    # one screen per page, the screenshot as large as the page allows.
+    for n, (heading, shots, lines) in enumerate(SCREENS, start=1):
+        x.append(label(f"{n} . {heading}", before=0 if n > 1 else 200)
+                 .replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>" if n > 1 else "<w:pPr>", 1))
+        files = [(cropped(name, crop), lab) for name, lab, crop in shots]
+        if len(files) == 1:
+            x.append(figure(files[0][0], 6, heading, max_height_in=SHOT_MAX_H, border=True))
+        else:
+            # the first screen shares its page with the chapter heading and intro, so it is a little smaller
+            x.append(image_pair(files, 6, heading, max_h=PAIR_MAX_H if n > 1 else 4.6))
+        x.append(bullets(lines, size=24, line=300))
 
     # 7 ------------------------------------------------------------ Implementation
     x.append(chapter("7", "Implementation", "S7"))
@@ -621,19 +527,23 @@ def build_body():
         "The website is hosted on Vercel, the API on Render (Singapore) and the database on MongoDB Atlas. Only "
         "synthetic demo data is used.",
     ], size=24, line=320))
+    # Limitations, future scope and conclusion: the same points as deck slides 24-26.
     x.append(section("Limitations :", before=240))
-    x.append(bullets([
-        "The no-show model is trained on public appointments from Brazil, not on Gujarat discharge follow-ups, and its "
-        "accuracy is modest (AUC 0.595); it should be retrained on the hospital's own follow-up records.",
-        "The red-flag rules and risk thresholds were written from published guidance and must be reviewed by a clinician.",
-        "Hindi and Gujarati texts need checking by native speakers; reminders by SMS are not built.",
-    ], size=24, line=320))
+    x.append(bullets([(f"{name} : ", text) for name, text in LIMITATIONS], size=24, line=320))
     x.append(section("Future Enhancements :", before=240))
+    x.append(bullets([(f"{name} : ", text) for name, text in FUTURE], size=24, line=320))
+    x.append(section("Conclusion :", before=240))
+    x.append(body("DisCharge+ turns a hospital discharge into a tracked care plan, so rural patients stay connected to their "
+                  "clinician after they go home."))
     x.append(bullets([
-        "Caregiver and ASHA health-worker roles, with offline screening that syncs later.",
-        "SMS / WhatsApp reminders, voice (text-to-speech) for patients who cannot read.",
-        "PM-JAY scheme eligibility check, ABDM / FHIR interoperability and an audit log.",
-        "Retraining the prediction model on DisCharge+ data, with distance and adherence as learned features.",
+        ("Key achievements : ", "all five objectives are met: care plans, dose tracking, a multilingual symptom report, "
+                                "triaged escalations and the clinician dashboard; 23 red-flag rules and a missed-dose check "
+                                "every 15 minutes; ML no-show prediction and Android dose reminders; live on Vercel, Render "
+                                "and MongoDB Atlas with 98 automated tests passing."),
+        ("Benefits : ", "danger signs reach the clinician early, clinicians know whom to call first, and patients use the "
+                        "app in their own language."),
+        ("What we learned : ", "full-stack MERN development, REST APIs and JWT security, rule engines, basic machine "
+                               "learning, testing and cloud deployment."),
     ], size=24, line=320))
 
     # 8 ------------------------------------------------------------ Bibliography

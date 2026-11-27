@@ -1,0 +1,32 @@
+# Practical 13: the app, a traffic generator, Node Exporter and Prometheus
+services:
+  web:
+    image: ait-devops-demo:1.0
+    ports:
+      - "8080:3000"
+
+  loadgen:
+    image: curlimages/curl:8.10.1
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          curl -s -o /dev/null http://web:3000/
+          curl -s -o /dev/null http://web:3000/api/visits
+          curl -s -o /dev/null http://web:3000/api/info
+          curl -s -o /dev/null http://web:3000/missing-page
+          sleep 0.5
+        done
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    ports:
+      - "9100:9100"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert.rules.yml:/etc/prometheus/alert.rules.yml:ro

@@ -1,0 +1,18 @@
+groups:
+  - name: ait-demo
+    rules:
+      - alert: AppDown
+        expr: up{job="ait-demo"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "The demo app is not responding to Prometheus"
+
+      - alert: High404Rate
+        expr: sum(rate(http_requests_total{status="404"}[1m])) > 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 1 request per second is getting 404 Not Found"

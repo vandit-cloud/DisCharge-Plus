@@ -121,3 +121,36 @@ describe('access control', () => {
     expect((await api().get('/api/patients/lookup?q=abcdef').set(bearer(doctor.token))).status).toBe(400);
   });
 });
+
+describe('clinician registration (hospital access code)', () => {
+  const body = { fullName: 'Dr. Ravi Shah', phone: '9825011122', password: 'password123', hospitalCode: 'TEST-HOSPITAL-CODE' };
+
+  it('creates a clinician account with the right code, which can open clinician routes', async () => {
+    const res = await api().post('/api/auth/register-clinician').send(body);
+    expect(res.status).toBe(201);
+    expect(res.body.user).toMatchObject({ phone: '+919825011122', role: 'clinician', patientId: null });
+    expect(res.body.user.passwordHash).toBeUndefined();
+    expect((await api().get('/api/patients').set(bearer(res.body.token))).status).toBe(200);
+  });
+
+  it('refuses a wrong code and creates nothing', async () => {
+    const res = await api().post('/api/auth/register-clinician').send({ ...body, hospitalCode: 'GUESS' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('WRONG_HOSPITAL_CODE');
+    const login = await api().post('/api/auth/login').send({ phone: body.phone, password: body.password });
+    expect(login.status).toBe(401);
+  });
+
+  it('refuses a phone number that is already registered', async () => {
+    await registerPatient({ phone: '9825011122' });
+    const res = await api().post('/api/auth/register-clinician').send(body);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('PHONE_TAKEN');
+  });
+
+  it('returns field errors for bad input', async () => {
+    const res = await api().post('/api/auth/register-clinician').send({ phone: '12', password: 'x' });
+    expect(res.status).toBe(400);
+    expect(Object.keys(res.body.error.fields)).toEqual(expect.arrayContaining(['fullName', 'phone', 'password', 'hospitalCode']));
+  });
+});

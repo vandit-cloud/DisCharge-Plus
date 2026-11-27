@@ -1,0 +1,196 @@
+# Step 1: check Docker
+$ docker version --format 'Client {{.Client.Version}}, Server {{.Server.Version}} ({{.Server.Os}}/{{.Server.Arch}})'
+Client 29.8.0-1, Server 29.8.0-1 (linux/amd64)
+
+# Step 2: build version 1.0 from the Dockerfile
+$ cat .dockerignore
+node_modules
+test
+.git
+.github
+k8s
+Jenkinsfile
+*.md
+
+$ docker build -t ait-devops-demo:1.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 556B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 ...
+
+#3 [auth] library/node:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 1.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 92B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 39.52kB done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914
+#6 resolve docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 0.0s done
+#6 DONE 0.1s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914
+#6 sha256:304511616d6a6d472222f696b9045e20dc90e8043b2a8ba2acb61746595781f3 0B / 442B 0.2s
+#6 sha256:304511616d6a6d472222f696b9045e20dc90e8043b2a8ba2acb61746595781f3 442B / 442B 0.2s done
+#6 sha256:7246d4c6a55dd0f8dd00d2e63aece3a68d91e6a5d04c4e748fc2706897d96312 0B / 1.26MB 0.3s
+#6 sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 0B / 56.22MB 0.2s
+#6 sha256:7b229517ed222597277036d94892173207d01a731ab3a88eeb1de2e963a2c788 0B / 3.85MB 0.2s
+#6 sha256:7246d4c6a55dd0f8dd00d2e63aece3a68d91e6a5d04c4e748fc2706897d96312 1.26MB / 1.26MB 0.4s done
+#6 sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 6.29MB / 56.22MB 0.6s
+#6 sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 39.75MB / 56.22MB 0.8s
+#6 sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 56.22MB / 56.22MB 0.9s
+#6 sha256:7b229517ed222597277036d94892173207d01a731ab3a88eeb1de2e963a2c788 3.85MB / 3.85MB 0.7s done
+#6 extracting sha256:7b229517ed222597277036d94892173207d01a731ab3a88eeb1de2e963a2c788
+#6 sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 56.22MB / 56.22MB 1.7s done
+#6 extracting sha256:7b229517ed222597277036d94892173207d01a731ab3a88eeb1de2e963a2c788 1.0s done
+#6 extracting sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1
+#6 extracting sha256:8776aa3d2ba7247a375d06dcec03856b99dbb0e16e904a5672d3bf08c852d4f1 1.2s done
+#6 DONE 3.0s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914
+#6 extracting sha256:7246d4c6a55dd0f8dd00d2e63aece3a68d91e6a5d04c4e748fc2706897d96312 0.0s done
+#6 extracting sha256:304511616d6a6d472222f696b9045e20dc90e8043b2a8ba2acb61746595781f3 0.0s done
+#6 DONE 3.1s
+
+#7 [2/5] WORKDIR /app
+#7 DONE 2.9s
+
+#8 [3/5] COPY package.json package-lock.json ./
+#8 DONE 0.0s
+
+#9 [4/5] RUN npm ci --omit=dev
+#9 1.594 npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+#9 2.417 
+#9 2.417 added 79 packages, and audited 80 packages in 2s
+#9 2.417 
+#9 2.417 29 packages are looking for funding
+#9 2.418   run `npm fund` for details
+#9 2.419 
+#9 2.419 found 0 vulnerabilities
+#9 2.420 npm notice
+#9 2.420 npm notice New major version of npm available! 10.9.9 -> 12.2.1
+#9 2.420 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+#9 2.420 npm notice To update run: npm install -g npm@12.2.1
+#9 2.420 npm notice
+#9 DONE 3.0s
+
+#10 [5/5] COPY src ./src
+#10 DONE 0.1s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.5s done
+#11 exporting manifest sha256:2823bac17ac3f7d8ffb2e33571d454af8574823f940c89aaa3698ca4c0fcc7e9 0.0s done
+#11 exporting config sha256:1a90d220037dbc3dcc9b286c6dbb351c614e878da5f794225a8aa59b73e58800 0.0s done
+#11 exporting attestation manifest sha256:cc673f132f4f0000658b9ddfa31e0a28829571aaa6d4f5d399ccb260c550c082 0.0s done
+#11 exporting manifest list sha256:9495dbd7e2744b82fe7f52aaf1dd393993491346223aad6738e8e4041d1002f3 0.0s done
+#11 naming to docker.io/library/ait-devops-demo:1.0 done
+#11 unpacking to docker.io/library/ait-devops-demo:1.0
+#11 unpacking to docker.io/library/ait-devops-demo:1.0 0.6s done
+#11 DONE 1.2s
+
+# Step 3: list the image and its layers
+$ docker images ait-devops-demo
+IMAGE                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+ait-devops-demo:1.0   9495dbd7e274        265MB         66.2MB        
+
+$ docker history ait-devops-demo:1.0 --format 'table {{.CreatedBy}}\t{{.Size}}' --no-trunc=false
+CREATED BY                                      SIZE
+CMD ["node" "src/server.js"]                    0B
+HEALTHCHECK {Test:[CMD-SHELL wget -qO- http:…   0B
+USER node                                       0B
+EXPOSE [3000/tcp]                               0B
+ENV NODE_ENV=production PORT=3000 APP_VERSIO…   0B
+ARG APP_VERSION=1.0.0                           0B
+COPY src ./src # buildkit                       24.6kB
+RUN /bin/sh -c npm ci --omit=dev # buildkit     21MB
+COPY package.json package-lock.json ./ # bui…   49.2kB
+WORKDIR /app                                    8.19kB
+CMD ["node"]                                    0B
+ENTRYPOINT ["docker-entrypoint.sh"]             0B
+COPY docker-entrypoint.sh /usr/local/bin/ # …   20.5kB
+RUN /bin/sh -c apk add --no-cache --virtual …   5.48MB
+ENV YARN_VERSION=1.22.22                        0B
+RUN /bin/sh -c addgroup -g 1000 node     && …   163MB
+ENV NODE_VERSION=22.23.4                        0B
+CMD ["/bin/sh"]                                 0B
+ADD alpine-minirootfs-3.24.3-x86_64.tar.gz /…   9.08MB
+
+# Step 4: inspect the image configuration
+$ docker image inspect ait-devops-demo:1.0 --format 'User: {{.Config.User}}  WorkingDir: {{.Config.WorkingDir}}  Ports: {{.Config.ExposedPorts}}'
+User: node  WorkingDir: /app  Ports: map[3000/tcp:{}]
+
+$ docker image inspect ait-devops-demo:1.0 --format 'Env: {{.Config.Env}}'
+Env: [PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_VERSION=22.23.4 YARN_VERSION=1.22.22 NODE_ENV=production PORT=3000 APP_VERSION=1.0.0]
+
+$ docker image inspect ait-devops-demo:1.0 --format 'Cmd: {{.Config.Cmd}}  Healthcheck: {{.Config.Healthcheck.Test}}'
+Cmd: [node src/server.js]  Healthcheck: [CMD-SHELL wget -qO- http://localhost:3000/api/health || exit 1]
+
+# Step 5: build version 2.0 - only the changed layers are rebuilt (cache)
+$ docker build --build-arg APP_VERSION=2.0.0 -t ait-devops-demo:2.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 556B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 92B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 192B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914
+#5 resolve docker.io/library/node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [4/5] RUN npm ci --omit=dev
+#8 CACHED
+
+#9 [5/5] COPY src ./src
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:2b42d657ae729a751cf412ca073b8d89464c74c9ec0439d616acdc8528e24865 0.0s done
+#10 exporting config sha256:1b49bb083da88ac5230ae37e5e90f322d8cdfdfee075681eb7225e51d74b9d86 0.0s done
+#10 exporting attestation manifest sha256:57c9ea18a92724983008fd05f8791b6365f830c3114ecb8322e411dc54e4a477 0.0s done
+#10 exporting manifest list sha256:3aa7adeb48754929b35e420011a4f7d99aa237ee6b054f8461e8ab32e8a8f853 0.0s done
+#10 naming to docker.io/library/ait-devops-demo:2.0 done
+#10 unpacking to docker.io/library/ait-devops-demo:2.0 done
+#10 DONE 0.1s
+
+# Step 6: tag and list
+$ docker tag ait-devops-demo:2.0 ait-devops-demo:latest
+
+$ docker images ait-devops-demo
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+ait-devops-demo:1.0      9495dbd7e274        265MB         66.2MB        
+ait-devops-demo:2.0      3aa7adeb4875        265MB         66.2MB        
+ait-devops-demo:latest   3aa7adeb4875        265MB         66.2MB        
+
+$ docker run --rm ait-devops-demo:2.0 node -e 'console.log("APP_VERSION =", process.env.APP_VERSION)'
+APP_VERSION = 2.0.0
+

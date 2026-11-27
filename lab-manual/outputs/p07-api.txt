@@ -1,0 +1,76 @@
+GET /api/event-types   (meeting shown)
+{
+  "meeting": {
+    "label": "Company Meeting",
+    "defaultGuests": 30,
+    "needs": [
+      "projector",
+      "wifi"
+    ],
+    "checklist": [
+      "Send calendar invite",
+      "Book projector",
+      "Arrange tea and snacks",
+      "Print agenda"
+    ]
+  }
+}
+
+GET /api/venues/suggest?type=birthday&guests=50&lat=23.0225&lng=72.5714
+{
+  "type": "Birthday Celebration",
+  "guests": 50,
+  "checklist": [
+    "Order cake",
+    "Balloon decoration",
+    "Music playlist",
+    "Return gifts"
+  ],
+  "venues": [
+    {
+      "name": "Party Hut Cafe",
+      "city": "Ahmedabad",
+      "capacity": 60,
+      "distanceKm": 4.9
+    }
+  ]
+}
+
+GET /api/venues/suggest?type=wedding&guests=50&lat=23&lng=72
+{
+  "error": "type must be meeting, birthday or concert"
+}
+
+GET /api/events
+[
+  {
+    "id": 1,
+    "title": "Q3 Sales Review",
+    "type": "meeting",
+    "guests": 30,
+    "date": "2026-11-05",
+    "venueId": 1,
+    "venue": "Hotel Lotus Board Room",
+    "city": "Ahmedabad"
+  },
+  {
+    "id": 2,
+    "title": "Aarav Turns 10",
+    "type": "birthday",
+    "guests": 50,
+    "date": "2026-11-14",
+    "venueId": 3,
+    "venue": "Party Hut Cafe",
+    "city": "Ahmedabad"
+  },
+  {
+    "id": 3,
+    "title": "Navratri Beats Live",
+    "type": "concert",
+    "guests": 1000,
+    "date": "2026-12-20",
+    "venueId": 6,
+    "venue": "Mahatma Mandir",
+    "city": "Gandhinagar"
+  }
+]

@@ -1,0 +1,106 @@
+# Step 1: check the GitHub CLI and the login
+$ gh --version
+gh version 2.89.0 (2026-03-26)
+https://github.com/cli/cli/releases/tag/v2.89.0
+
+$ gh api user --jq .login
+vandit-cloud
+
+# Step 2: create the repository on GitHub and push main
+$ gh repo create vandit-cloud/sdo-devops-lab --public --description 'AIT DevOps lab demo app' --source . --remote origin --push
+https://github.com/vandit-cloud/sdo-devops-lab
+branch 'main' set up to track 'origin/main'.
+To https://github.com/vandit-cloud/sdo-devops-lab.git
+ * [new branch]      HEAD -> main
+
+$ git remote -v
+origin	https://github.com/vandit-cloud/sdo-devops-lab.git (fetch)
+origin	https://github.com/vandit-cloud/sdo-devops-lab.git (push)
+
+$ git branch -vv
+* main 1862bbb [origin/main] Merge branch 'feature/readme'
+
+$ gh repo view vandit-cloud/sdo-devops-lab --json nameWithOwner,visibility,url --jq '.nameWithOwner + "  " + .visibility + "  " + .url'
+vandit-cloud/sdo-devops-lab  PUBLIC  https://github.com/vandit-cloud/sdo-devops-lab
+
+# Step 3: add the Jenkinsfile on a branch and open a pull request
+$ git switch -c feature/jenkinsfile
+Switched to a new branch 'feature/jenkinsfile'
+
+$ git add Jenkinsfile
+
+$ git commit -m "Add Jenkins CI pipeline"
+[feature/jenkinsfile 32931d8] Add Jenkins CI pipeline
+ 1 file changed, 42 insertions(+)
+ create mode 100644 Jenkinsfile
+
+$ git push -u origin feature/jenkinsfile
+remote: 
+remote: Create a pull request for 'feature/jenkinsfile' on GitHub by visiting:        
+remote:      https://github.com/vandit-cloud/sdo-devops-lab/pull/new/feature/jenkinsfile        
+remote: 
+branch 'feature/jenkinsfile' set up to track 'origin/feature/jenkinsfile'.
+To https://github.com/vandit-cloud/sdo-devops-lab.git
+ * [new branch]      feature/jenkinsfile -> feature/jenkinsfile
+
+$ gh pr create --base main --head feature/jenkinsfile --title 'Add Jenkins CI pipeline' --body 'Adds a declarative Jenkinsfile with Checkout, Install, Test and Package stages.'
+https://github.com/vandit-cloud/sdo-devops-lab/pull/1
+
+$ gh pr list
+1	Add Jenkins CI pipeline	feature/jenkinsfile	OPEN	2026-10-28T15:01:06Z
+
+$ gh pr merge feature/jenkinsfile --merge --delete-branch
+From https://github.com/vandit-cloud/sdo-devops-lab
+ * branch            main       -> FETCH_HEAD
+   1862bbb..5ba237c  main       -> origin/main
+Updating 1862bbb..5ba237c
+Fast-forward
+ Jenkinsfile | 42 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+ create mode 100644 Jenkinsfile
+
+$ git log --oneline -3
+5ba237c Merge pull request #1 from vandit-cloud/feature/jenkinsfile
+32931d8 Add Jenkins CI pipeline
+1862bbb Merge branch 'feature/readme'
+
+# Step 4: record planned work as an issue
+$ gh issue create --title 'Add Kubernetes manifests' --body 'Deployment and Service for the demo app (Practical 9).'
+https://github.com/vandit-cloud/sdo-devops-lab/issues/2
+
+$ gh issue list
+2	OPEN	Add Kubernetes manifests		2026-10-28T15:01:17Z
+
+# Step 5: a teammate clones the repository and pushes a change
+$ git clone https://github.com/vandit-cloud/sdo-devops-lab.git ../teammate
+Cloning into '../teammate'...
+
+$ git -C ../teammate commit -am "Add Team section to README"
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+[main 7a6ef3b] Add Team section to README
+ 1 file changed, 4 insertions(+)
+
+$ git -C ../teammate push
+To https://github.com/vandit-cloud/sdo-devops-lab.git
+   5ba237c..7a6ef3b  main -> main
+
+# Step 6: fetch and pull the teammate's change
+$ git fetch origin
+From https://github.com/vandit-cloud/sdo-devops-lab
+   5ba237c..7a6ef3b  main       -> origin/main
+
+$ git status -sb
+## main...origin/main [behind 1]
+
+$ git pull
+Updating 5ba237c..7a6ef3b
+Fast-forward
+ README.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+$ git log --oneline -4
+7a6ef3b Add Team section to README
+5ba237c Merge pull request #1 from vandit-cloud/feature/jenkinsfile
+32931d8 Add Jenkins CI pipeline
+1862bbb Merge branch 'feature/readme'
+

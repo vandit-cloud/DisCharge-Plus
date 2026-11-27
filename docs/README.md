@@ -1,6 +1,6 @@
 # DisCharge+ — Design Documentation
 
-Submission set for TetraTHON 2026, Track A — HealthTech, Problem Statement 2.
+Design documents for the DisCharge+ BCA Semester 5 minor project.
 
 | # | Document | Contents |
 |---|---|---|

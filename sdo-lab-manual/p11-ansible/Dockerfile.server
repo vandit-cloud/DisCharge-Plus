@@ -1,0 +1,13 @@
+# A bare Ubuntu server with SSH and Python - all Ansible needs on a managed node
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-server python3 sudo \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd -m -s /bin/bash ansible \
+ && echo 'ansible ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ansible \
+ && mkdir -p /run/sshd /home/ansible/.ssh
+ARG PUBKEY
+RUN echo "$PUBKEY" > /home/ansible/.ssh/authorized_keys \
+ && chown -R ansible:ansible /home/ansible/.ssh \
+ && chmod 700 /home/ansible/.ssh && chmod 600 /home/ansible/.ssh/authorized_keys
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D", "-e"]

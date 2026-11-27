@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Module</title>
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h2>Chats</h2>
+      <input id="search" type="text" placeholder="Search contacts">
+      <ul id="contactList"></ul>
+    </aside>
+
+    <main class="chat">
+      <div class="chat-header">
+        <h3 id="chatName">Select a contact</h3>
+        <span id="status"></span>
+      </div>
+      <div id="messages" class="messages"></div>
+      <form id="sendForm" class="send-box">
+        <input id="messageInput" type="text" placeholder="Type a message..." autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </main>
+  </div>
+  <script src="chat.js"></script>
+</body>
+</html>

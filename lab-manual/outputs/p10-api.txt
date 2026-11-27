@@ -1,0 +1,23 @@
+GET /api/posts  (newest first, 1 of 3 shown)
+{
+  "id": 1793024876154,
+  "title": "Weekend in Udaipur",
+  "place": "Udaipur",
+  "author": "Rudra",
+  "visitedOn": "2026-09",
+  "rating": 5,
+  "story": "Boat ride on Lake Pichola at sunset and the City Palace museum. Try the dal baati at a local dhaba.",
+  "likes": 1,
+  "comments": [
+    {
+      "name": "Aarav",
+      "text": "Which month is best to visit?"
+    }
+  ],
+  "createdAt": "2026-10-26T14:27:56.154Z"
+}
+
+POST /api/posts  {"title":"No story"}
+{
+  "error": "title, place, author and story are required"
+}

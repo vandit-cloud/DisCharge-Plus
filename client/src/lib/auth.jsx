@@ -49,6 +49,7 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       login: async (phone, password) => start(await api('/auth/login', { method: 'POST', body: { phone, password } })),
       register: async (form) => start(await api('/auth/register', { method: 'POST', body: form })),
+      registerClinician: async (form) => start(await api('/auth/register-clinician', { method: 'POST', body: form })),
       logout,
       /** FR-8.3: switch now, and remember it on the account when logged in. */
       setLanguage: async (lng) => {

@@ -1,23 +1,8 @@
 @startuml sequence
 !include _style.iuml
-skinparam defaultFontSize 17
-skinparam DatabaseBackgroundColor #E3F0EF
-skinparam DatabaseBorderColor #0F4C5C
-skinparam sequence {
-  LifeLineBorderColor #7A8A90
-  ParticipantBorderColor #0F4C5C
-  ParticipantBackgroundColor #E3F0EF
-  ActorBorderColor #1F2A30
-  ActorBackgroundColor #FFFFFF
-  DatabaseBorderColor #0F4C5C
-  DatabaseBackgroundColor #E3F0EF
-  GroupBorderColor #7A8A90
-  GroupBackgroundColor #F4F7F7
-}
-skinparam responseMessageBelowArrow true
+!include _sequence_style.iuml
 autonumber
 hide footbox
-title Use case: Report Symptom → Escalation
 
 actor Patient
 participant "DisCharge+\nWeb App" as App
@@ -26,6 +11,31 @@ participant ":RuleEngine" as RE
 participant ":Escalation" as Esc
 database "MongoDB" as DB
 
+== Sign up / Log in ==
+Patient -> App : open DisCharge+
+activate App
+alt no account yet
+  Patient -> App : sign up (name, mobile,\npassword, language)
+  App -> App : validate input
+  App -> DB : insert User + Patient\n(password hashed with bcrypt)
+  DB --> App : userId, patientId
+else has an account
+  loop until mobile number and password are correct
+    Patient -> App : log in (mobile, password)
+    App -> DB : find User by mobile number
+    DB --> App : user (passwordHash)
+    App -> App : compare password (bcrypt)
+    opt wrong mobile number or password
+      App --> Patient : "Phone number or password is wrong"
+    end
+  end
+end
+App --> Patient : JWT token, open Home
+deactivate App
+
+newpage
+
+== Report a symptom ==
 Patient -> App : submit symptoms + severity
 activate App
 App -> App : validate input

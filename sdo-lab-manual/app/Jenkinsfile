@@ -1,0 +1,42 @@
+// Declarative CI pipeline for the AIT DevOps demo app (Practical 5)
+pipeline {
+    agent any
+
+    environment {
+        APP_VERSION = "1.0.${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'git log -1 --oneline'
+            }
+        }
+        stage('Install') {
+            steps {
+                sh 'node --version && npm --version'
+                sh 'npm ci'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml'
+            }
+            post {
+                always { junit 'test-results.xml' }
+            }
+        }
+        stage('Package') {
+            steps {
+                sh 'npm pack'
+                archiveArtifacts artifacts: '*.tgz', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success { echo "CI passed: version ${APP_VERSION} is ready" }
+        failure { echo 'CI failed: check the stage that is red' }
+    }
+}

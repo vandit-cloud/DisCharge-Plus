@@ -1,0 +1,78 @@
+# Step 1: start a container in the background, port 8080 on the host -> 3000 in the container
+$ docker run -d --name demo -p 8080:3000 ait-devops-demo:1.0
+bc00a104189ab12ed8f272579de4be1070c13a68051cf729df4cce0ad021103d
+
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+NAMES     IMAGE                 PORTS                                         STATUS
+demo      ait-devops-demo:1.0   0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp   Up 3 seconds (health: starting)
+
+# Step 2: use the application
+$ curl -s http://localhost:8080/api/health
+{"status":"ok"}
+
+$ curl -s http://localhost:8080/api/info
+{"app":"ait-devops-demo","version":"1.0.0","hostname":"bc00a104189a","uptime":3}
+
+$ curl -s http://localhost:8080/api/visits
+{"visits":1,"store":"memory"}
+
+$ curl -s http://localhost:8080/api/visits
+{"visits":2,"store":"memory"}
+
+# Step 3: logs and a shell command inside the container
+$ docker logs demo
+ait-devops-demo v1.0.0 listening on port 3000 (visits stored in memory)
+
+$ docker exec demo sh -c 'whoami; hostname; ls /app'
+node
+bc00a104189a
+node_modules
+package-lock.json
+package.json
+src
+
+# Step 4: deploy version 2.0 next to it with an environment variable and a restart policy
+$ docker run -d --name demo-v2 -p 8081:3000 --restart unless-stopped -e APP_VERSION=2.0.0 ait-devops-demo:2.0
+03423a611deecab77c1a55cdfb9c91483c40dbc81c3dcbd621a3f4ba06b50730
+
+$ curl -s http://localhost:8081/api/info
+{"app":"ait-devops-demo","version":"2.0.0","hostname":"03423a611dee","uptime":3}
+
+$ docker inspect demo-v2 --format 'Restart policy: {{.HostConfig.RestartPolicy.Name}}'
+Restart policy: unless-stopped
+
+$ docker exec demo-v2 printenv APP_VERSION
+2.0.0
+
+# Step 5: health check status (Docker runs the HEALTHCHECK every 30 s)
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+NAMES     IMAGE                 PORTS                                         STATUS
+demo-v2   ait-devops-demo:2.0   0.0.0.0:8081->3000/tcp, [::]:8081->3000/tcp   Up 35 seconds (healthy)
+demo      ait-devops-demo:1.0   0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp   Up 38 seconds (healthy)
+
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
+NAME      CPU %     MEM USAGE / LIMIT
+demo-v2   0.27%     15.35MiB / 15.62GiB
+demo      0.24%     15.95MiB / 15.62GiB
+
+# Step 6: the restart policy brings a crashed container back
+$ docker exec demo-v2 kill 1
+
+$ docker ps --filter name=demo-v2 --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+demo-v2   Up 2 seconds (health: starting)
+
+$ docker inspect demo-v2 --format 'RestartCount: {{.RestartCount}}'
+RestartCount: 1
+
+# Step 7: stop and remove the first container
+$ docker stop demo
+demo
+
+$ docker rm demo
+demo
+
+$ docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+NAMES     IMAGE                 STATUS
+demo-v2   ait-devops-demo:2.0   Up 3 seconds (health: starting)
+

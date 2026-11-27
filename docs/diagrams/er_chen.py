@@ -13,54 +13,55 @@ import subprocess
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image
+from PIL import Image, ImageFont
 
 HERE = Path(__file__).resolve().parent
-W, H = 3480, 3120
-FONT = "Calibri, Arial, sans-serif"
+W, H = 3760, 2560
+FONT = "'Times New Roman', Times, serif"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 # name, centre, fill, border, attrs [(label, key, dx, dy)]  key: PK / FK / U / ''
-A, B, C = 600, 1700, 2880
-R1, R2, R3 = 470, 1250, 2030
+A, B, C = 640, 1840, 3060
+R1, R2, R3 = 430, 1230, 2010
 ENTITIES = {
     "USER": ((A, R1), "#FBE0E3", "#C0485A", [
-        ("userId", "PK", -330, -200), ("fullName", "", -110, -245), ("phone", "U", 120, -245),
-        ("passwordHash", "", 350, -195), ("role", "", -380, -95),
-        ("preferredLanguage", "", 330, 135), ("isActive", "", -300, 140)]),
+        ("userId", "PK", -340, -170), ("fullName", "", -110, -250), ("phone", "U", 120, -260),
+        ("passwordHash", "", 300, -150), ("role", "", -400, -55),
+        ("preferredLanguage", "", 330, 140), ("isActive", "", -300, 140)]),
     "PATIENT": ((A, R2), "#DDF1E4", "#3F8F5E", [
-        ("patientId", "PK", -330, -115), ("userId", "FK", -380, 15), ("abhaId", "U", -340, 150),
-        ("dateOfBirth", "", 350, 40), ("gender", "", 310, 150), ("district", "", -130, 200)]),
+        ("patientId", "PK", -340, -120), ("userId", "FK", -390, 20), ("abhaId", "U", -330, 155),
+        ("dateOfBirth", "", 400, 60), ("gender", "", 330, 180), ("district", "", -120, 210)]),
     "DISCHARGE_PLAN": ((B, R1), "#E6DEFA", "#6B4FBF", [
-        ("planId", "PK", -500, -160), ("patientId", "FK", -300, -240),
-        ("clinicianId", "FK", -60, -160), ("admissionDate", "", 90, -240),
-        ("dischargeDate", "", 440, -95), ("primaryDiagnosis", "", 340, -235),
-        ("redFlags", "", -440, 115), ("followUpProtocol", "", 210, 150), ("status", "", 450, 105)]),
+        ("planId", "PK", -620, -180), ("patientId", "FK", -400, -235),
+        ("clinicianId", "FK", -160, -230), ("admissionDate", "", 130, -300),
+        ("primaryDiagnosis", "", 400, -210), ("status", "", 650, -140),
+        ("dischargeDate", "", 470, 120), ("followUpProtocol", "", 220, 230),
+        ("redFlags", "", -450, 120)]),
     "FOLLOW_UP": ((C, R1), "#FFF1D6", "#C98A1B", [
-        ("followUpId", "PK", -320, -165), ("planId", "FK", -100, -240),
-        ("scheduledDate", "", 130, -165), ("type", "", 430, -205), ("description", "", 400, -40),
-        ("status", "", 320, 130), ("completedDate", "", 60, 175)]),
+        ("followUpId", "PK", -330, -170), ("planId", "FK", -100, -250),
+        ("scheduledDate", "", 150, -200), ("type", "", 440, -160), ("description", "", 440, 0),
+        ("status", "", 330, 140), ("completedDate", "", 30, 180)]),
     "PRESCRIPTION": ((B, R2), "#DCEBFA", "#3C74B3", [
-        ("prescriptionId", "PK", -410, -100), ("planId", "FK", -440, 25),
-        ("medicationId", "FK", -390, 150), ("dosage", "", -170, -165), ("frequency", "", 170, -170),
-        ("timingSlots", "", -170, 190), ("durationDays", "", 80, 200), ("isCritical", "", 400, -110)]),
+        ("prescriptionId", "PK", -430, -110), ("planId", "FK", -470, 20),
+        ("medicationId", "FK", -460, 150), ("dosage", "", -200, -190), ("frequency", "", 170, -190),
+        ("timingSlots", "", -170, 200), ("durationDays", "", 130, 200), ("isCritical", "", 420, -110)]),
     "MEDICATION": ((C, R2), "#DAF3F1", "#2F8C86", [
-        ("medicationId", "PK", -170, -160), ("genericName", "U", 170, -160),
-        ("form", "", 380, 0), ("strength", "", 170, 150)]),
+        ("medicationId", "PK", -170, -170), ("genericName", "U", 180, -170),
+        ("form", "", 400, 0), ("strength", "", 180, 160)]),
     "SYMPTOM_LOG": ((A, R3), "#FDE6D8", "#C4642C", [
-        ("symptomLogId", "PK", -350, -110), ("patientId", "FK", -400, 30),
-        ("reportedAt", "", -290, 165), ("symptoms", "", -20, 200), ("severity", "", 220, 170),
-        ("triageTier", "", 290, -125), ("triggeredRules", "", 380, 90)]),
+        ("symptomLogId", "PK", -360, -110), ("patientId", "FK", -400, 40),
+        ("reportedAt", "", -310, 170), ("symptoms", "", -60, 230), ("severity", "", 180, 230),
+        ("triageTier", "", 260, -140), ("triggeredRules", "", 380, 130)]),
     "ESCALATION": ((B, R3), "#FADCE8", "#B23A6E", [
-        ("escalationId", "PK", -650, -300), ("patientId", "FK", -300, -300),
-        ("symptomLogId", "FK", -20, -300), ("adherenceId", "FK", 280, -300),
-        ("assignedClinicianId", "FK", -600, -140), ("source", "", -250, -165), ("tier", "", 70, -165),
-        ("triggeredRules", "", 580, -280), ("status", "", 560, -120),
-        ("createdAt", "", -440, 125), ("acknowledgedAt", "", -220, 210),
-        ("resolvedAt", "", 220, 210), ("notes", "", 440, 125)]),
+        ("escalationId", "PK", -640, -380), ("patientId", "FK", -340, -380),
+        ("symptomLogId", "FK", -40, -380), ("adherenceId", "FK", 260, -380),
+        ("assignedClinicianId", "FK", -600, -200), ("source", "", 250, -170), ("tier", "", 430, -150),
+        ("createdAt", "", -500, 170), ("acknowledgedAt", "", -200, 230),
+        ("resolvedAt", "", 150, 240), ("notes", "", 560, 160),
+        ("status", "", 470, 330), ("triggeredRules", "", 700, 290)]),
     "ADHERENCE_RECORD": ((C, R3), "#E4ECD7", "#6A8A2E", [
-        ("adherenceId", "PK", 150, -170), ("prescriptionId", "FK", 400, -55),
-        ("scheduledAt", "", 400, 80), ("status", "", 190, 175), ("recordedAt", "", -130, 175)]),
+        ("adherenceId", "PK", 130, -180), ("prescriptionId", "FK", 400, -60),
+        ("scheduledAt", "", 400, 90), ("status", "", 180, 190), ("recordedAt", "", -150, 190)]),
 }
 ASSOCIATIVE = {"PRESCRIPTION"}
 
@@ -78,22 +79,28 @@ RELS = [
     ("ADHERENCE_RECORD", "0..1", "triggers", "ESCALATION", "0..1"),
 ]
 # USER --handles-- ESCALATION is routed round the left and bottom edges (orthogonal).
-CHANNEL_X, CHANNEL_Y = 70, 2395
-HANDLES_AT = (1150, CHANNEL_Y)
+CHANNEL_X, CHANNEL_Y = 70, 2390
+HANDLES_AT = (1240, CHANNEL_Y)
 
-EW, EH = 330, 78          # entity box
-DW, DH = 118, 56          # diamond half sizes
-AF, EF, RF = 22, 30, 22   # font sizes: attribute, entity, relationship
-ARY1, ARY2 = 32, 44       # attribute ellipse ry (one line / two lines)
+EW, EH = 480, 100         # entity box
+DW, DH = 190, 80          # diamond half sizes
+AF, EF, RF = 40, 48, 40   # font sizes: attribute, entity, relationship
+CF = 42                   # cardinality labels
+K = 1.0                   # attribute distance scale (lower = closer to the entity)
+ARY1, ARY2 = 42, 64       # attribute ellipse ry (one line / two lines)
+
+
+_TTF = {}
 
 
 def text_w(s, size):
-    return len(s) * size * 0.49
+    f = _TTF.setdefault(size, ImageFont.truetype("C:/Windows/Fonts/timesbd.ttf", size))
+    return f.getlength(s)
 
 
 def attr_geom(label, key):
     sub = {"PK": "(PK)", "FK": "(FK)", "U": "(Unique)"}.get(key, "")
-    rx = max(text_w(label, AF), text_w(sub, AF)) / 2 + 26
+    rx = max(text_w(label, AF), text_w(sub, AF)) / 2 + 30
     return max(rx, 62), (ARY2 if sub else ARY1), sub
 
 
@@ -127,13 +134,13 @@ def card_label(c, toward, s):
     px, py = -uy, ux                       # perpendicular
     if py > 0 or (py == 0 and px < 0):     # keep label above / right of the line
         px, py = -px, -py
-    d = 34
+    d = 44
     while True:   # slide along the line until the label clears the entity box
-        x, y = ex + ux * d + px * 24, ey + uy * d + py * 24
-        if abs(x - c[0]) > EW / 2 + 30 or abs(y - c[1]) > EH / 2 + 16:
+        x, y = ex + ux * d + px * 34, ey + uy * d + py * 34
+        if abs(x - c[0]) > EW / 2 + 30 or abs(y - c[1]) > EH / 2 + 24:
             break
         d += 6
-    text(x, y, s, 24, "bold", "#1F2A30")
+    text(x, y, s, CF, "bold", "#1F2A30")
 
 
 # ---- 1. lines (drawn first so shapes paint over their ends) --------------------------------
@@ -151,21 +158,21 @@ for p, q in zip(route, route[1:]):
 
 for name, (c, fill, border, attrs) in ENTITIES.items():
     for label, key, dx, dy in attrs:
-        line(c, (c[0] + dx, c[1] + dy), {name, name + "." + label}, 1.6, border)
+        line(c, (c[0] + dx * K, c[1] + dy * K), {name, name + "." + label}, 2.4, border)
 
 # ---- 2. attributes ---------------------------------------------------------------------------
 for name, (c, fill, border, attrs) in ENTITIES.items():
     for label, key, dx, dy in attrs:
-        x, y = c[0] + dx, c[1] + dy
+        x, y = c[0] + dx * K, c[1] + dy * K
         rx, ry, sub = attr_geom(label, key)
         shapes.append(("ell", x, y, rx, ry, name + "." + label))
         svg.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx:.0f}" ry="{ry}" fill="#FFFFFF" '
-                   f'stroke="{border}" stroke-width="2"/>')
+                   f'stroke="{border}" stroke-width="2.6"/>')
         style = "italic" if key == "FK" else ""
         if sub:
-            text(x, y - 12, label, AF, "bold" if key == "PK" else "normal",
+            text(x, y - 20, label, AF, "bold" if key == "PK" else "normal",
                  deco="underline" if key == "PK" else "", style=style)
-            text(x, y + 14, sub, AF - 2, color="#4A555C")
+            text(x, y + 22, sub, AF - 4, color="#4A555C")
         else:
             text(x, y, label, AF)
 
@@ -184,7 +191,7 @@ for m, verb, e1, c1, e2, c2 in diamonds:
     card_label(ENTITIES[e2][0], m, c2)
 diamond(HANDLES_AT, "handles")
 card_label(u, (CHANNEL_X, u[1]), "1")
-text(esc[0] + 26, esc[1] + EH / 2 + 40, "0..N", 24, "bold", anchor="start")
+text(esc[0] + 26, esc[1] + EH / 2 + 50, "0..N", CF, "bold", anchor="start")
 
 # ---- 4. entities -----------------------------------------------------------------------------
 for name, (c, fill, border, attrs) in ENTITIES.items():
@@ -195,64 +202,10 @@ for name, (c, fill, border, attrs) in ENTITIES.items():
     if name in ASSOCIATIVE:   # Chen associative entity: diamond inside the rectangle
         svg.append(f'<polygon points="{c[0]},{y + 5} {x + EW - 8},{c[1]} {c[0]},{y + EH - 5} '
                    f'{x + 8},{c[1]}" fill="none" stroke="{border}" stroke-width="1.8"/>')
-    text(c[0], c[1], name, EF if len(name) < 15 else EF - 3, "bold", "#1F2A30")
-
-# ---- 5. title --------------------------------------------------------------------------------
-svg.insert(0, f'<rect x="{W / 2 - 700}" y="24" width="1400" height="140" rx="16" '
-              f'fill="#DCEBFA" stroke="#3C74B3" stroke-width="3"/>')
-svg.insert(1, f'<text x="{W / 2}" y="78" font-size="60" font-weight="bold" fill="#14304F" '
-              f'text-anchor="middle" dominant-baseline="central">E-R Diagram \u2013 DisCharge+</text>')
-svg.insert(2, f'<text x="{W / 2}" y="134" font-size="32" fill="#14304F" text-anchor="middle" '
-              f'dominant-baseline="central">(MVP Design \u00b7 9 Entities \u00b7 Chen Notation)</text>')
-
-# ---- 6. legend + attribute cards -------------------------------------------------------------
-PY = 2480
-svg.append(f'<rect x="30" y="{PY}" width="360" height="{H - PY - 30}" rx="14" fill="#F7FAFD" '
-           f'stroke="#3C74B3" stroke-width="2"/>')
-text(60, PY + 40, "Legend", 32, "bold", anchor="start")
-ly = PY + 100
-svg.append(f'<rect x="60" y="{ly - 20}" width="90" height="40" fill="#DCEBFA" stroke="#3C74B3" stroke-width="2.5"/>')
-text(170, ly, "= Entity", 22, anchor="start")
-ly += 64
-svg.append(f'<rect x="60" y="{ly - 20}" width="90" height="40" fill="#DCEBFA" stroke="#3C74B3" stroke-width="2.5"/>'
-           f'<polygon points="105,{ly - 16} 144,{ly} 105,{ly + 16} 66,{ly}" fill="none" stroke="#3C74B3" stroke-width="1.6"/>')
-text(170, ly, "= Associative entity", 22, anchor="start")
-ly += 64
-svg.append(f'<ellipse cx="105" cy="{ly}" rx="45" ry="20" fill="#fff" stroke="#39434A" stroke-width="2"/>')
-text(170, ly, "= Attribute", 22, anchor="start")
-ly += 64
-svg.append(f'<polygon points="105,{ly - 24} 150,{ly} 105,{ly + 24} 60,{ly}" fill="#EEE6FB" stroke="#6B4FBF" stroke-width="2"/>')
-text(170, ly, "= Relationship", 22, anchor="start")
-ly += 60
-svg.append(f'<line x1="60" y1="{ly}" x2="150" y2="{ly}" stroke="#39434A" stroke-width="2.5"/>')
-text(170, ly, "= Link", 22, anchor="start")
-for k, v in [("PK", "Primary key (underlined)"), ("FK", "Foreign key (italic)"),
-             ("1, 0..1", "Cardinality (min..max)"), ("0..N, 1..N", "N = many")]:
-    ly += 48
-    text(60, ly, k, 21, "bold", anchor="start")
-    text(165, ly, v, 20, anchor="start")
-
-px0, py0 = 410, PY
-svg.append(f'<rect x="{px0}" y="{py0}" width="{W - px0 - 30}" height="{H - PY - 30}" rx="14" '
-           f'fill="#FBFCFE" stroke="#3C74B3" stroke-width="2"/>')
-text(px0 + 30, py0 + 40, "Entities and Attributes (Full Details)", 32, "bold", anchor="start")
-order = ["USER", "PATIENT", "DISCHARGE_PLAN", "PRESCRIPTION", "MEDICATION", "FOLLOW_UP",
-         "ADHERENCE_RECORD", "SYMPTOM_LOG", "ESCALATION"]
-cw = (W - px0 - 60 - 8 * 14) / 9
-for i, name in enumerate(order):
-    c, fill, border, attrs = ENTITIES[name]
-    x, y = px0 + 15 + i * (cw + 14), py0 + 80
-    svg.append(f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="{H - y - 50}" rx="8" '
-               f'fill="#FFFFFF" stroke="{border}" stroke-width="2"/>'
-               f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="46" rx="8" fill="{fill}" '
-               f'stroke="{border}" stroke-width="2"/>')
-    text(x + 12, y + 23, name, 21 if len(name) < 15 else 18, "bold", anchor="start")
-    for j, (label, key, *_) in enumerate(attrs):
-        tag = {"PK": " (PK)", "FK": " (FK)", "U": " (U)"}.get(key, "")
-        s = label + tag
-        text(x + 12, y + 72 + j * 31, "\u2022 " + s, 19 if len(s) < 21 else 17,
-             "bold" if key == "PK" else "normal", anchor="start",
-             style="italic" if key == "FK" else "")
+    ef = EF
+    while text_w(name, ef) > EW - 40:
+        ef -= 1
+    text(c[0], c[1], name, ef, "bold", "#1F2A30")
 
 # ---- 7. overlap report -----------------------------------------------------------------------
 def bbox(s):
@@ -302,6 +255,8 @@ html.write_text(f'<html><body style="margin:0">{doc}</body></html>', encoding="u
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
                 f"--window-size={W},{H + 300}", f"--screenshot={HERE / 'er-chen.png'}", html.as_uri()],
                check=True, capture_output=True)
-Image.open(HERE / "er-chen.png").crop((0, 0, W, H)).save(HERE / "er-chen.png")   # drop the slack
+im = Image.open(HERE / "er-chen.png").convert("RGB").crop((0, 0, W, H))
+box = Image.eval(im, lambda v: 255 - v).getbbox()            # trim empty margins, keep 30 px
+im.crop((max(box[0] - 30, 0), max(box[1] - 30, 0), min(box[2] + 30, W), min(box[3] + 30, H))).save(HERE / "er-chen.png")
 html.unlink()
 print("wrote er-chen.svg, er-chen.png")

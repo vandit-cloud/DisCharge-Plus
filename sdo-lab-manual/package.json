@@ -1,0 +1,8 @@
+{
+  "name": "sdo-lab-manual",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

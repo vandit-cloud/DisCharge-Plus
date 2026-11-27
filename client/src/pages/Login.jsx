@@ -54,6 +54,12 @@ export default function Login() {
           {t('login.register')}
         </Link>
       </p>
+      <p className="mt-3 text-center text-ink-soft">
+        {t('login.clinician')}{' '}
+        <Link to="/register/clinician" className="font-semibold text-ink underline decoration-haldi decoration-2 underline-offset-4">
+          {t('login.clinicianRegister')}
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

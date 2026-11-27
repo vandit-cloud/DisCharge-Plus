@@ -1,0 +1,72 @@
+
+=== 1. Open home page: 9 API calls ===
+GET   200  application/json   1c5c1ecf7303.e10058c8.ap-south-1.token.awswaf.com/1c5c1ecf7303/6ab7d267eef9/66125abca348/inputs
+POST  200  application/json   1c5c1ecf7303.e10058c8.ap-south-1.token.awswaf.com/1c5c1ecf7303/6ab7d267eef9/66125abca348/mp_verify
+GET   200  application/x-javascript m.media-amazon.com/images/G/01/csm/showads.v2.js
+GET   200  application/json   www.amazon.in/hz/rhf
+POST  200  application/json-amazonui-streaming www.amazon.in/dram/renderLazyLoadedStreaming
+POST  200  application/json-amazonui-streaming www.amazon.in/dram/renderLazyLoadedStreaming
+GET   200  text/html          www.amazon.in/
+GET   200  text/plain         www.amazon.in/ping
+GET   200  text/plain         www.amazon.in/ping
+
+=== 2. Type in search box (suggestions): 11 API calls ===
+GET   200  application/json   www.amazon.in/suggestions
+GET   200  application/json   www.amazon.in/suggestions
+GET   200  application/json   www.amazon.in/suggestions
+GET   200  application/json   www.amazon.in/suggestions
+GET   200  application/json   www.amazon.in/suggestions
+POST  200  application/json   unagi.amazon.in/1/events/com.amazon.eel.SearchAutocompleteUIServiceMetrics.
+GET   200  application/json   www.amazon.in/suggestions
+GET   200  application/json   www.amazon.in/suggestions
+POST  200  application/json   unagi.amazon.in/1/events/com.amazon.csm.csa.prod
+GET   200  image/jpeg         m.media-amazon.com/images/G/01/msa/vowels/metrics.jpg
+GET   200  image/jpeg         m.media-amazon.com/images/G/01/msa/vowels/metrics._STID357737-1793020863820_.j
+
+=== 3. Submit search: 15 API calls ===
+POST  200  application/json   unagi.amazon.in/1/events/com.amazon.eel.SearchAutocompleteUIServiceMetrics.
+GET   200  application/x-javascript m.media-amazon.com/images/G/01/csm/showads.v2.js
+GET   204  -                  api.stores.eu-south-2.prod.mt.paets.advertising.amazon.dev/v1/ad-events/loaded/01M5W5YAP3AG441R9KH88CRDG3
+GET   204  -                  api.stores.eu-south-2.prod.mt.paets.advertising.amazon.dev/v1/ad-events/loaded/01M5W5YAP5C9N3DSBFNQ62939R
+POST  200  image/gif          aax-eu-zaz.amazon.in/x/px/JLtb0BQVybtrBt6Lh8dYcVYAAAGheF8rAgoAAAH2AQBvbm9fdHhuX2
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+HEAD  200  text/javascript    pagead2.googlesyndication.com/pagead/js/adsbygoogle.js
+HEAD  200  text/javascript    pagead2.googlesyndication.com/pagead/js/adsbygoogle.js
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+GET   200  application/json   www.amazon.in/cart/add-to-cart/patc-config
+GET   200  text/html          www.amazon.in/cart/add-to-cart/patc-template
+GET   200  application/json   www.amazon.in/cart/add-to-cart/get-cart-items
+POST  200  application/json   unagi.amazon.in/1/events/com.amazon.csm.csa.prod
+GET   204  -                  api.stores.eu-south-2.prod.mt.paets.advertising.amazon.dev/v1/ad-events/loaded/01M5W5YAP3AG441R9KH88CRDG2
+
+=== 4. Open first product: 19 API calls ===
+GET   204  -                  api.stores.eu-south-2.prod.mt.paets.advertising.amazon.dev/v1/ad-events/loaded/01M5W5YESQ74NJCMTMCCCS5XFZ
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+POST  200  text/html          www.amazon.in/vap/ew/subcomponent/vseplayer
+GET   200  application/amazonui-streaming-json www.amazon.in/gp/product/ajax/twisterDimensionSlotsDefault
+POST  200  text/html          www.amazon.in/vap/ew/componentbuilder
+GET   200  text/html          www.amazon.in/gp/product/ajax/emiMenueSVAjaxExperience
+GET   200  application/vnd.apple.mpegurl m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+GET   200  text/plain         aes.eu-south.ono.axp.amazon-adsystem.com/x/px
+GET   200  application/vnd.apple.mpegurl m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+GET   200  video/MP2T         m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+GET   200  application/vnd.apple.mpegurl m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+GET   200  application/vnd.apple.mpegurl m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+GET   200  video/MP2T         m.media-amazon.com/images/S/vse-vms-transcoding-artifact-eu-west-1-prod/80b3e3
+POST  200  application/json   www.amazon.in/acp/eu-south-2/cr-media-carousel/cr-media-carousel-d04b3695
+POST  200  application/json   unagi-eu.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod
+POST  200  application/json   www.amazon.in/dram/eu-south-2/renderLazyLoaded
+POST  200  application/json   unagi-eu.amazon.com/1/events/com.amazon.eel.SponsoredProductsEventTracking.prod
+POST  200  application/json   unagi.amazon.in/1/events/com.amazon.csm.csa.prod
+
+=== Sample response of GET /suggestions?prefix=laptop ===
+Suggestions: [
+  'laptop under 35000',
+  'laptop under 50k',
+  'laptop under 50k+',
+  'laptop stand metal',
+  'laptop for gaming',
+  'laptop under 20000 price'
+]

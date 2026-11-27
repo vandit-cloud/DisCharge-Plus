@@ -1,0 +1,150 @@
+# Step 1: check the Compose file
+$ docker compose version
+Docker Compose version v5.5.1
+
+$ docker compose config --services
+cache
+web
+proxy
+
+# Step 2: start all services in the background
+$ docker compose up -d
+ Network p08-compose_default Creating 
+ Volume p08-compose_redis-data Creating 
+ Volume p08-compose_redis-data Creating 
+ Network p08-compose_default Creating 
+ Volume p08-compose_redis-data Created 
+ Volume p08-compose_redis-data Created 
+ Network p08-compose_default Created 
+ Network p08-compose_default Created 
+ Container p08-compose-cache-1 Creating 
+ Container p08-compose-cache-1 Created 
+ Container p08-compose-web-2 Creating 
+ Container p08-compose-web-1 Creating 
+ Container p08-compose-web-2 Created 
+ Container p08-compose-proxy-1 Creating 
+ Container p08-compose-web-1 Created 
+ Container p08-compose-proxy-1 Created 
+ Container p08-compose-cache-1 Starting 
+ Container p08-compose-cache-1 Started 
+ Container p08-compose-cache-1 Waiting 
+ Container p08-compose-cache-1 Healthy 
+ Container p08-compose-web-1 Starting 
+ Container p08-compose-web-1 Started 
+ Container p08-compose-web-2 Starting 
+ Container p08-compose-web-2 Started 
+ Container p08-compose-proxy-1 Starting 
+ Container p08-compose-proxy-1 Started 
+
+$ docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}'
+NAME                  IMAGE                 PORTS                                     STATUS
+p08-compose-cache-1   redis:7-alpine        6379/tcp                                  Up 14 seconds (healthy)
+p08-compose-proxy-1   nginx:1.27-alpine     0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   Up 8 seconds
+p08-compose-web-1     ait-devops-demo:1.0   3000/tcp                                  Up 8 seconds (health: starting)
+p08-compose-web-2     ait-devops-demo:1.0   3000/tcp                                  Up 8 seconds (health: starting)
+
+# Step 3: Nginx spreads the requests over the two app containers
+# 10 requests: replies counted per container (hostname)
+$ count_hosts 10
+      3 "hostname":"17e9a30ade76"
+      7 "hostname":"b9b02f9e6c93"
+
+# Step 4: both app containers share one visit counter stored in Redis
+$ for i in 1 2 3; do curl -s http://localhost:8080/api/visits; echo; done
+{"visits":1,"store":"redis"}
+{"visits":2,"store":"redis"}
+{"visits":3,"store":"redis"}
+
+$ docker compose exec -T cache redis-cli GET visits
+3
+
+# Step 5: logs of one service
+$ docker compose logs web
+web-1  | ait-devops-demo v1.0.0 listening on port 3000 (visits stored in redis)
+web-2  | ait-devops-demo v1.0.0 listening on port 3000 (visits stored in redis)
+
+# Step 6: scale the web service to 3 containers
+$ docker compose up -d --scale web=3
+ Container p08-compose-cache-1 Running 
+ Container p08-compose-proxy-1 Running 
+ Container p08-compose-web-1 Running 
+ Container p08-compose-web-2 Running 
+ Container p08-compose-web-3 Creating 
+ Container p08-compose-web-3 Created 
+ Container p08-compose-cache-1 Waiting 
+ Container p08-compose-cache-1 Healthy 
+ Container p08-compose-web-3 Starting 
+ Container p08-compose-web-3 Started 
+
+$ docker compose ps web --format 'table {{.Name}}\t{{.Status}}'
+NAME                STATUS
+p08-compose-web-1   Up 14 seconds (health: starting)
+p08-compose-web-2   Up 14 seconds (health: starting)
+p08-compose-web-3   Up 5 seconds (health: starting)
+
+# Nginx looks up the name web only when it starts, so restart it to use the new container
+$ docker compose restart proxy
+ Container p08-compose-proxy-1 Restarting 
+ Container p08-compose-proxy-1 Started 
+
+$ count_hosts 12
+      6 "hostname":"17e9a30ade76"
+      3 "hostname":"734327f7b121"
+      3 "hostname":"b9b02f9e6c93"
+
+# Step 7: stop everything, start again - the Redis volume keeps the data
+$ docker compose down
+ Container p08-compose-proxy-1 Stopping 
+ Container p08-compose-proxy-1 Stopped 
+ Container p08-compose-proxy-1 Removing 
+ Container p08-compose-proxy-1 Removed 
+ Container p08-compose-web-2 Stopping 
+ Container p08-compose-web-3 Stopping 
+ Container p08-compose-web-1 Stopping 
+ Container p08-compose-web-1 Stopped 
+ Container p08-compose-web-1 Removing 
+ Container p08-compose-web-3 Stopped 
+ Container p08-compose-web-3 Removing 
+ Container p08-compose-web-2 Stopped 
+ Container p08-compose-web-2 Removing 
+ Container p08-compose-web-1 Removed 
+ Container p08-compose-web-3 Removed 
+ Container p08-compose-web-2 Removed 
+ Container p08-compose-cache-1 Stopping 
+ Container p08-compose-cache-1 Stopped 
+ Container p08-compose-cache-1 Removing 
+ Container p08-compose-cache-1 Removed 
+ Network p08-compose_default Removing 
+ Network p08-compose_default Removed 
+
+$ docker volume ls --filter name=p08-compose
+DRIVER    VOLUME NAME
+local     p08-compose_redis-data
+
+$ docker compose up -d
+ Network p08-compose_default Creating 
+ Network p08-compose_default Creating 
+ Network p08-compose_default Created 
+ Network p08-compose_default Created 
+ Container p08-compose-cache-1 Creating 
+ Container p08-compose-cache-1 Created 
+ Container p08-compose-web-2 Creating 
+ Container p08-compose-web-1 Creating 
+ Container p08-compose-web-2 Created 
+ Container p08-compose-proxy-1 Creating 
+ Container p08-compose-web-1 Created 
+ Container p08-compose-proxy-1 Created 
+ Container p08-compose-cache-1 Starting 
+ Container p08-compose-cache-1 Started 
+ Container p08-compose-cache-1 Waiting 
+ Container p08-compose-cache-1 Healthy 
+ Container p08-compose-web-2 Starting 
+ Container p08-compose-web-2 Started 
+ Container p08-compose-web-1 Starting 
+ Container p08-compose-web-1 Started 
+ Container p08-compose-proxy-1 Starting 
+ Container p08-compose-proxy-1 Started 
+
+$ curl -s http://localhost:8080/api/visits
+{"visits":4,"store":"redis"}
+

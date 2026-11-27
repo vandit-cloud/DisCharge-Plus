@@ -1,0 +1,150 @@
+# Step 1: create a feature branch for the tests
+$ git branch
+* main
+
+$ git switch -c feature/tests
+Switched to a new branch 'feature/tests'
+
+$ git add test
+
+$ git commit -m "Add API tests"
+[feature/tests 8af6208] Add API tests
+ 1 file changed, 44 insertions(+)
+ create mode 100644 test/app.test.js
+
+$ npm install --no-audit --no-fund
+npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+
+added 79 packages in 4s
+
+$ npm test
+
+> ait-devops-demo@1.0.0 test
+> node --test
+
+✔ GET /api/health returns ok (86.5556ms)
+✔ GET /api/info returns the app name and version (12.9432ms)
+✔ GET /api/visits counts every visit (13.337ms)
+✔ GET /metrics exposes Prometheus metrics (12.2697ms)
+✔ unknown route returns 404 (4.227ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 590.5406
+
+# Step 2: a second developer branches from main for the Dockerfile
+$ git switch main
+Switched to branch 'main'
+
+$ git switch -c feature/docker
+Switched to a new branch 'feature/docker'
+
+$ git add Dockerfile .dockerignore
+
+$ git commit -m "Add Dockerfile"
+[feature/docker 20a2c9c] Add Dockerfile
+ 2 files changed, 27 insertions(+)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+
+$ git branch -v
+* feature/docker 20a2c9c Add Dockerfile
+  feature/tests  8af6208 Add API tests
+  main           a2211b2 Add maintainer line to README
+
+# Step 3: merge both branches into main
+$ git switch main
+Switched to branch 'main'
+
+$ git merge feature/tests
+Updating a2211b2..8af6208
+Fast-forward
+ test/app.test.js | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+ create mode 100644 test/app.test.js
+
+$ git merge --no-edit feature/docker
+Merge made by the 'ort' strategy.
+ .dockerignore |  7 +++++++
+ Dockerfile    | 20 ++++++++++++++++++++
+ 2 files changed, 27 insertions(+)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+
+# Step 4: two branches change the same line -> merge conflict
+$ git switch -c feature/readme
+Switched to a new branch 'feature/readme'
+
+$ git commit -am "Describe the tools in README"
+[feature/readme 3f41989] Describe the tools in README
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git switch main
+Switched to branch 'main'
+
+$ git commit -am "Mention the lab in README"
+[main 468c711] Mention the lab in README
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git merge feature/readme
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status --short
+UU README.md
+
+$ head -7 README.md
+# AIT DevOps Demo
+
+<<<<<<< HEAD
+A small Node.js + Express app used in the BCA Semester 5 DevOps lab.
+=======
+A small Node.js + Express app for learning Git, Docker and Kubernetes.
+>>>>>>> feature/readme
+
+# Step 5: resolve the conflict by keeping both ideas, then finish the merge
+$ head -3 README.md
+# AIT DevOps Demo
+
+A small Node.js + Express app used in the BCA Semester 5 DevOps lab for learning Git, Docker and Kubernetes.
+
+$ git add README.md
+
+$ git commit --no-edit
+[main 1862bbb] Merge branch 'feature/readme'
+
+# Step 6: history graph and clean-up
+$ git log --oneline --graph --all
+*   1862bbb Merge branch 'feature/readme'
+|\  
+| * 3f41989 Describe the tools in README
+* | 468c711 Mention the lab in README
+|/  
+*   98c9034 Merge branch 'feature/docker'
+|\  
+| * 20a2c9c Add Dockerfile
+* | 8af6208 Add API tests
+|/  
+* a2211b2 Add maintainer line to README
+* 47ffde9 Add Express demo app
+* 72428fd Add README
+
+$ git branch --merged
+  feature/docker
+  feature/readme
+  feature/tests
+* main
+
+$ git branch -d feature/tests feature/docker feature/readme
+Deleted branch feature/tests (was 8af6208).
+Deleted branch feature/docker (was 20a2c9c).
+Deleted branch feature/readme (was 3f41989).
+
+$ git branch
+* main
+

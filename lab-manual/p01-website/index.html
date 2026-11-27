@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brew &amp; Bean Cafe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1 class="logo">Brew &amp; Bean</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button id="themeBtn" title="Toggle dark mode">Dark</button>
+  </header>
+
+  <section id="home" class="hero">
+    <h2>Fresh coffee, every morning</h2>
+    <p>Hand-roasted beans and home-made snacks in the heart of Ahmedabad.</p>
+    <a href="#menu" class="btn">View Menu</a>
+  </section>
+
+  <section id="menu">
+    <h2>Our Menu</h2>
+    <div class="filters">
+      <button class="filter active" data-cat="all">All</button>
+      <button class="filter" data-cat="coffee">Coffee</button>
+      <button class="filter" data-cat="snacks">Snacks</button>
+    </div>
+    <div id="menuGrid" class="grid"></div>
+  </section>
+
+  <section id="about">
+    <h2>About Us</h2>
+    <p>Started in 2020 by two friends, Brew &amp; Bean serves 300+ happy customers every day.
+       We buy beans directly from farmers in Karnataka and roast them in small batches.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <form id="contactForm" novalidate>
+      <input id="name" type="text" placeholder="Your name">
+      <input id="email" type="email" placeholder="Your email">
+      <textarea id="message" rows="3" placeholder="Your message"></textarea>
+      <button type="submit" class="btn">Send</button>
+      <p id="formMsg"></p>
+    </form>
+  </section>
+
+  <footer>&copy; 2026 Brew &amp; Bean Cafe. All rights reserved.</footer>
+  <script src="script.js"></script>
+</body>
+</html>

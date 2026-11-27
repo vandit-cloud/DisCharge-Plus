@@ -1,8 +1,6 @@
 @startuml class
 !include _style.iuml
 hide circle
-skinparam linetype ortho
-skinparam defaultFontSize 14
 skinparam classAttributeIconSize 0
 skinparam class {
   BackgroundColor #FFFFFF
@@ -11,6 +9,12 @@ skinparam class {
   BorderThickness 1.3
   FontStyle bold
 }
+skinparam class {
+  BackgroundColor<<service>> #FFF6E5
+  HeaderBackgroundColor<<service>> #FBE3B8
+  BorderColor<<service>> #9A6A12
+}
+skinparam stereotypeFontSize 18
 skinparam nodesep 40
 skinparam ranksep 55
 
@@ -117,12 +121,12 @@ class Escalation {
   + resolve(notes : String) : void
 }
 
-class RuleEngine {
+class RuleEngine <<service>> {
   + evaluate(log : SymptomLog, plan : DischargePlan) : String
   + checkMissedDose(record : AdherenceRecord) : Boolean
 }
 
-class NoShowModel {
+class NoShowModel <<service>> {
   - weights : Number[]
   - intercept : Number
   --

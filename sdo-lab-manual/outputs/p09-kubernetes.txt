@@ -1,0 +1,185 @@
+# Step 1: create a cluster with one control-plane and two worker nodes
+$ kind create cluster --config kind-config.yaml
+Creating cluster "ait-lab" ...
+ • Ensuring node image (kindest/node:v1.33.1) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.33.1) 🖼
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+Set kubectl context to "kind-ait-lab"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-ait-lab
+
+Thanks for using kind! 😊
+
+$ kubectl cluster-info
+Kubernetes control plane is running at https://127.0.0.1:35567
+CoreDNS is running at https://127.0.0.1:35567/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+
+$ kubectl get nodes -o wide
+NAME                    STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+ait-lab-control-plane   NotReady   control-plane   19s   v1.33.1   172.18.0.3    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-1064-azure   containerd://2.1.1
+ait-lab-worker          NotReady   <none>          2s    v1.33.1   172.18.0.4    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-1064-azure   containerd://2.1.1
+ait-lab-worker2         NotReady   <none>          2s    v1.33.1   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-1064-azure   containerd://2.1.1
+
+# Step 2: copy the images built in Practical 6 into the cluster nodes
+$ kind load docker-image ait-devops-demo:1.0 ait-devops-demo:2.0 --name ait-lab
+Image: "ait-devops-demo:1.0" with ID "sha256:9495dbd7e2744b82fe7f52aaf1dd393993491346223aad6738e8e4041d1002f3" not yet present on node "ait-lab-worker", loading...
+Image: "ait-devops-demo:1.0" with ID "sha256:9495dbd7e2744b82fe7f52aaf1dd393993491346223aad6738e8e4041d1002f3" not yet present on node "ait-lab-control-plane", loading...
+Image: "ait-devops-demo:1.0" with ID "sha256:9495dbd7e2744b82fe7f52aaf1dd393993491346223aad6738e8e4041d1002f3" not yet present on node "ait-lab-worker2", loading...
+Image: "ait-devops-demo:2.0" with ID "sha256:3aa7adeb48754929b35e420011a4f7d99aa237ee6b054f8461e8ab32e8a8f853" not yet present on node "ait-lab-worker", loading...
+Image: "ait-devops-demo:2.0" with ID "sha256:3aa7adeb48754929b35e420011a4f7d99aa237ee6b054f8461e8ab32e8a8f853" not yet present on node "ait-lab-control-plane", loading...
+Image: "ait-devops-demo:2.0" with ID "sha256:3aa7adeb48754929b35e420011a4f7d99aa237ee6b054f8461e8ab32e8a8f853" not yet present on node "ait-lab-worker2", loading...
+
+# Step 3: create the Deployment (3 replicas) and the Service
+$ kubectl apply -f ../app/k8s/
+deployment.apps/ait-demo created
+service/ait-demo created
+
+$ kubectl annotate deployment/ait-demo kubernetes.io/change-cause='First release, version 1.0'
+deployment.apps/ait-demo annotated
+
+$ kubectl rollout status deployment/ait-demo --timeout=120s
+Waiting for deployment "ait-demo" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "ait-demo" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "ait-demo" rollout to finish: 2 of 3 updated replicas are available...
+deployment "ait-demo" successfully rolled out
+
+$ kubectl get deployments,replicasets
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/ait-demo   3/3     3            3           8s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/ait-demo-68dc5bddff   3         3         3       7s
+
+$ kubectl get pods -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+ait-demo-68dc5bddff-qxjmt   1/1     Running   0          2s    10.244.2.2   ait-lab-worker2   <none>           <none>
+ait-demo-68dc5bddff-tpx86   1/1     Running   0          2s    10.244.2.3   ait-lab-worker2   <none>           <none>
+ait-demo-68dc5bddff-xfdw7   1/1     Running   0          2s    10.244.1.2   ait-lab-worker    <none>           <none>
+
+$ kubectl get service ait-demo
+NAME       TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+ait-demo   NodePort   10.96.90.134   <none>        80:30080/TCP   7s
+
+# Step 4: open the app through the NodePort service - 15 requests counted per pod
+$ curl -s http://localhost:30080/api/info
+{"app":"ait-devops-demo","version":"1.0.0","hostname":"ait-demo-68dc5bddff-qxjmt","uptime":8}
+
+$ count_pods 15
+      3 "hostname":"ait-demo-68dc5bddff-qxjmt"
+      3 "hostname":"ait-demo-68dc5bddff-tpx86"
+      9 "hostname":"ait-demo-68dc5bddff-xfdw7"
+
+# Step 5: scale to 5 replicas
+$ kubectl scale deployment/ait-demo --replicas=5
+deployment.apps/ait-demo scaled
+
+$ kubectl rollout status deployment/ait-demo --timeout=120s
+Waiting for deployment "ait-demo" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "ait-demo" rollout to finish: 4 of 5 updated replicas are available...
+deployment "ait-demo" successfully rolled out
+
+$ kubectl get pods -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+ait-demo-68dc5bddff-mxfqv   1/1     Running   0          2s    10.244.1.3   ait-lab-worker    <none>           <none>
+ait-demo-68dc5bddff-qxjmt   1/1     Running   0          11s   10.244.2.2   ait-lab-worker2   <none>           <none>
+ait-demo-68dc5bddff-tpx86   1/1     Running   0          11s   10.244.2.3   ait-lab-worker2   <none>           <none>
+ait-demo-68dc5bddff-xfdw7   1/1     Running   0          11s   10.244.1.2   ait-lab-worker    <none>           <none>
+ait-demo-68dc5bddff-zrr2d   1/1     Running   0          2s    10.244.1.4   ait-lab-worker    <none>           <none>
+
+# Step 6: self-healing - delete a pod and Kubernetes creates a new one
+$ kubectl delete pod ait-demo-68dc5bddff-mxfqv
+pod "ait-demo-68dc5bddff-mxfqv" deleted from default namespace
+
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+ait-demo-68dc5bddff-6knxp   1/1     Running   0          4s
+ait-demo-68dc5bddff-qxjmt   1/1     Running   0          15s
+ait-demo-68dc5bddff-tpx86   1/1     Running   0          15s
+ait-demo-68dc5bddff-xfdw7   1/1     Running   0          15s
+ait-demo-68dc5bddff-zrr2d   1/1     Running   0          6s
+
+$ kubectl get pods
+NAME                        READY   STATUS    RESTARTS   AGE
+ait-demo-68dc5bddff-6knxp   1/1     Running   0          12s
+ait-demo-68dc5bddff-qxjmt   1/1     Running   0          23s
+ait-demo-68dc5bddff-tpx86   1/1     Running   0          23s
+ait-demo-68dc5bddff-xfdw7   1/1     Running   0          23s
+ait-demo-68dc5bddff-zrr2d   1/1     Running   0          14s
+
+# Step 7: rolling update to version 2.0 (one pod at a time, no downtime)
+$ kubectl set image deployment/ait-demo app=ait-devops-demo:2.0
+deployment.apps/ait-demo image updated
+
+$ kubectl annotate deployment/ait-demo kubernetes.io/change-cause='Update to version 2.0'
+deployment.apps/ait-demo annotated
+
+$ kubectl rollout status deployment/ait-demo --timeout=180s
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ait-demo" rollout to finish: 1 old replicas are pending termination...
+deployment "ait-demo" successfully rolled out
+
+$ curl -s http://localhost:30080/api/info
+{"app":"ait-devops-demo","version":"2.0.0","hostname":"ait-demo-698d74f7f4-n6dln","uptime":13}
+
+$ kubectl rollout history deployment/ait-demo
+deployment.apps/ait-demo 
+REVISION  CHANGE-CAUSE
+1         First release, version 1.0
+2         Update to version 2.0
+
+# Step 8: roll back to the previous version
+$ kubectl rollout undo deployment/ait-demo
+Warning: resource deployments/ait-demo was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/ait-demo rolled back
+
+$ kubectl rollout status deployment/ait-demo --timeout=180s
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 2 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 4 out of 5 new replicas have been updated...
+Waiting for deployment "ait-demo" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ait-demo" rollout to finish: 1 old replicas are pending termination...
+deployment "ait-demo" successfully rolled out
+
+$ curl -s http://localhost:30080/api/info
+{"app":"ait-devops-demo","version":"1.0.0","hostname":"ait-demo-68dc5bddff-7hbpr","uptime":7}
+
+$ kubectl get replicasets
+NAME                  DESIRED   CURRENT   READY   AGE
+ait-demo-68dc5bddff   5         5         5       61s
+ait-demo-698d74f7f4   0         0         0       33s
+

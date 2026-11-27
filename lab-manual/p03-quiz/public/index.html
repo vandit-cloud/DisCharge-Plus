@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online MCQ Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Online MCQ Quiz</h1>
+    <p>Choose a topic to start the quiz.</p>
+    <div id="topics" class="topics"></div>
+  </div>
+  <script>
+    // Topics come from the Node.js server
+    fetch("/api/topics")
+      .then((res) => res.json())
+      .then((topics) => {
+        document.getElementById("topics").innerHTML = topics
+          .map((t) => `<a class="topic" href="quiz.html?topic=${t}">${t.toUpperCase()}</a>`)
+          .join("");
+      });
+  </script>
+</body>
+</html>

@@ -7,12 +7,6 @@
 | **Project Title** | DisCharge+ |
 | **Subtitle** | An AI-enabled post-discharge continuity-of-care platform for rural & remote patients |
 | **Submitted as** | Minor Project |
-| **Event** | TetraTHON 2026 — Indo-French AI Innovation Sprint |
-| **Organised by** | Navrachana Innovation Foundation, Navrachana University, Vadodara |
-| **In collaboration with** | ISEN Méditerranée, France |
-| **Context** | Franco-Indian Year of Innovation |
-| **Track** | A — HealthTech |
-| **Problem Statement** | 2 — AI-Based Continuity of Care Platform for Rural & Remote Patients |
 | **Document date** | 17 September 2026 |
 
 ## 1.2 Problem Context

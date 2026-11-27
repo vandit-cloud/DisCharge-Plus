@@ -20,8 +20,6 @@ the clinician's queue.
 | Submitted as | BCA Semester 5 minor project, Ahmedabad Institute of Technology (GTU) |
 | Team | Vandit Doshi (243030601029), Smit Gajera (243030601031) |
 | Guide | Prof. Meeta Ahuja |
-| Also entered in | TetraTHON 2026, Navrachana University, Vadodara, with ISEN Méditerranée (France) |
-| Hackathon track | Track A — HealthTech, Problem Statement 2: *AI-Based Continuity of Care Platform for Rural & Remote Patients* |
 | Project type | Web application: responsive, mobile-first, client–server (MERN stack) |
 | Code status | Design complete; no code written yet (build starts at Stage 0 / Week 1) |
 

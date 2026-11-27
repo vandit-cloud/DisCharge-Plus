@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Score</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container result">
+    <h1>Quiz Result</h1>
+    <div id="scoreCircle" class="score-circle"></div>
+    <h2 id="remark"></h2>
+    <table id="review">
+      <tr><th>Question</th><th>Your Answer</th><th>Correct Answer</th></tr>
+    </table>
+    <a href="index.html" class="btn">Take Another Quiz</a>
+  </div>
+  <script>
+    const result = JSON.parse(sessionStorage.getItem("result"));
+    const percent = Math.round((result.score / result.total) * 100);
+
+    document.getElementById("scoreCircle").innerHTML = `${result.score} / ${result.total}<small>${percent}%</small>`;
+    document.getElementById("remark").textContent =
+      percent >= 75 ? "Excellent work!" : percent >= 50 ? "Good, keep practising!" : "Needs improvement.";
+
+    const table = document.getElementById("review");
+    result.review.forEach((r) => {
+      const row = table.insertRow();
+      row.className = r.correct ? "right" : "wrong";
+      [r.question, r.yourAnswer, r.correctAnswer].forEach((text) => {
+        row.insertCell().textContent = text;
+      });
+    });
+  </script>
+</body>
+</html>

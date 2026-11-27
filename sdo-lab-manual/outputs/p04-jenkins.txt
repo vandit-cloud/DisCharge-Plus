@@ -1,0 +1,153 @@
+# Step 1: build a Jenkins image with Node.js and the plugins (Dockerfile + plugins.txt)
+$ docker build -q -t ait-jenkins:lts .
+sha256:fbb76d1c675c783a89ab25c29a9980497e6840e51c1664b593e0b0755a64c6e7
+
+$ docker images ait-jenkins
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+ait-jenkins:lts   fbb76d1c675c       1.13GB          393MB        
+
+# Step 2: start Jenkins; its data is kept in the volume jenkins_home
+$ docker run -d --name jenkins -p 8090:8080 -v jenkins_home:/var/jenkins_home ait-jenkins:lts
+d87637d5170bb052aa8cf585cc7c4874428eafb3b2121c4140af95bd333e53d9
+
+$ docker logs jenkins 2>&1 | grep -E "Jenkins is fully up and running|Started Jenkins"
+2026-10-28 17:28:48.470+0000 [id=24]	INFO	hudson.lifecycle.Lifecycle#onReady: Jenkins is fully up and running
+
+# jenkins-cli = java -jar jenkins-cli.jar -s http://localhost:8090/ (downloaded from Jenkins at /jnlpJars/jenkins-cli.jar)
+$ jenkins-cli version
+2.541.3
+
+$ jenkins-cli list-plugins | grep -E '^(git|workflow-aggregator|junit|pipeline-stage-view) '
+git                                Git plugin                                  5.11.0
+junit                              JUnit Plugin                                1445.veeb_03579cdfb_
+pipeline-stage-view                Pipeline: Stage View Plugin                 2.41
+workflow-aggregator                Pipeline                                    608.v67378e9d3db_1
+
+$ docker exec jenkins sh -c 'node --version; npm --version; git --version'
+v22.23.4
+10.9.9
+git version 2.47.3
+
+# Step 3: create the freestyle job from its configuration (Git URL, Poll SCM, build steps, archive)
+$ jenkins-cli create-job ait-demo-build < job-config.xml
+
+$ jenkins-cli list-jobs
+ait-demo-build
+
+# Step 4: run the build and show the console output
+$ jenkins-cli build ait-demo-build -s -v
+Started ait-demo-build #1
+Started from command line by anonymous
+Running as SYSTEM
+Building in workspace /var/jenkins_home/workspace/ait-demo-build
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/vandit-cloud/sdo-devops-lab.git
+ > git init /var/jenkins_home/workspace/ait-demo-build # timeout=10
+Fetching upstream changes from https://github.com/vandit-cloud/sdo-devops-lab.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/vandit-cloud/sdo-devops-lab.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/vandit-cloud/sdo-devops-lab.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 7a6ef3b0f77de307df09c09e15735826bda84102 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 7a6ef3b0f77de307df09c09e15735826bda84102 # timeout=10
+Commit message: "Add Team section to README"
+First time build. Skipping changelog.
+[ait-demo-build] $ /bin/sh -xe /tmp/jenkins10070896119809173027.sh
++ echo Building commit 7a6ef3b0f77de307df09c09e15735826bda84102 (build 1)
+Building commit 7a6ef3b0f77de307df09c09e15735826bda84102 (build 1)
++ node --version
+v22.23.4
++ npm ci
+npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+
+added 79 packages, and audited 80 packages in 2s
+
+29 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
++ npm test
+
+> ait-devops-demo@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: GET /api/health returns ok
+ok 1 - GET /api/health returns ok
+  ---
+  duration_ms: 46.80762
+  type: 'test'
+  ...
+# Subtest: GET /api/info returns the app name and version
+ok 2 - GET /api/info returns the app name and version
+  ---
+  duration_ms: 5.291896
+  type: 'test'
+  ...
+# Subtest: GET /api/visits counts every visit
+ok 3 - GET /api/visits counts every visit
+  ---
+  duration_ms: 5.217017
+  type: 'test'
+  ...
+# Subtest: GET /metrics exposes Prometheus metrics
+ok 4 - GET /metrics exposes Prometheus metrics
+  ---
+  duration_ms: 8.679783
+  type: 'test'
+  ...
+# Subtest: unknown route returns 404
+ok 5 - unknown route returns 404
+  ---
+  duration_ms: 3.375904
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 299.29411
++ npm pack
+npm notice
+npm notice 📦  ait-devops-demo@1.0.0
+npm notice Tarball Contents
+npm notice 52B .dockerignore
+npm notice 517B Dockerfile
+npm notice 1.1kB Jenkinsfile
+npm notice 595B README.md
+npm notice 329B package.json
+npm notice 2.5kB src/app.js
+npm notice 491B src/counter.js
+npm notice 647B src/server.js
+npm notice 1.4kB test/app.test.js
+npm notice Tarball Details
+npm notice name: ait-devops-demo
+npm notice version: 1.0.0
+npm notice filename: ait-devops-demo-1.0.0.tgz
+npm notice package size: 3.3 kB
+npm notice unpacked size: 7.7 kB
+npm notice shasum: 9626d3ed75fc9d2f300c65cfd606bd2e1c61ae1a
+npm notice integrity: sha512-26QvudvsL9qht[...]li7UKRbqMfWgg==
+npm notice total files: 9
+npm notice
+ait-devops-demo-1.0.0.tgz
+Archiving artifacts
+Recording fingerprints
+Finished: SUCCESS
+Completed ait-demo-build #1 : SUCCESS
+
+# Step 5: the archived build artifact
+$ docker exec jenkins ls -l /var/jenkins_home/jobs/ait-demo-build/builds/1/archive
+total 4
+-rw-r--r-- 1 jenkins jenkins 3346 Oct 28 17:29 ait-devops-demo-1.0.0.tgz
+

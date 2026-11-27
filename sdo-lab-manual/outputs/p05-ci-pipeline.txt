@@ -1,0 +1,157 @@
+# Step 1: the Jenkinsfile is stored in the repository
+$ git -C /workspaces/sdo-devops-lab log --oneline -1 -- Jenkinsfile
+32931d8 Add Jenkins CI pipeline
+
+# Step 2: create a Pipeline job that reads the Jenkinsfile from GitHub (Poll SCM every 5 minutes)
+$ jenkins-cli create-job ait-demo-pipeline < job-config.xml
+
+$ jenkins-cli build ait-demo-pipeline -s -v
+Started ait-demo-pipeline #1
+Started from command line by anonymous
+Obtained Jenkinsfile from git https://github.com/vandit-cloud/sdo-devops-lab.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/ait-demo-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/vandit-cloud/sdo-devops-lab.git
+ > git init /var/jenkins_home/workspace/ait-demo-pipeline # timeout=10
+Fetching upstream changes from https://github.com/vandit-cloud/sdo-devops-lab.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/vandit-cloud/sdo-devops-lab.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/vandit-cloud/sdo-devops-lab.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 7a6ef3b0f77de307df09c09e15735826bda84102 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 7a6ef3b0f77de307df09c09e15735826bda84102 # timeout=10
+Commit message: "Add Team section to README"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/ait-demo-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/vandit-cloud/sdo-devops-lab.git # timeout=10
+Fetching upstream changes from https://github.com/vandit-cloud/sdo-devops-lab.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/vandit-cloud/sdo-devops-lab.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 7a6ef3b0f77de307df09c09e15735826bda84102 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 7a6ef3b0f77de307df09c09e15735826bda84102 # timeout=10
+Commit message: "Add Team section to README"
+[Pipeline] sh
++ git log -1 --oneline
+7a6ef3b Add Team section to README
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Install)
+[Pipeline] sh
++ node --version
+v22.23.4
++ npm --version
+10.9.9
+[Pipeline] sh
++ npm ci
+npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+
+added 79 packages, and audited 80 packages in 1s
+
+29 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] sh
++ node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml
+✔ GET /api/health returns ok (45.667909ms)
+✔ GET /api/info returns the app name and version (5.086644ms)
+✔ GET /api/visits counts every visit (7.311362ms)
+✔ GET /metrics exposes Prometheus metrics (11.700606ms)
+✔ unknown route returns 404 (3.758317ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.420232
+Post stage
+[Pipeline] junit
+Recording test results
+[Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Package)
+[Pipeline] sh
++ npm pack
+npm notice
+npm notice 📦  ait-devops-demo@1.0.0
+npm notice Tarball Contents
+npm notice 52B .dockerignore
+npm notice 517B Dockerfile
+npm notice 1.1kB Jenkinsfile
+npm notice 595B README.md
+npm notice 329B package.json
+npm notice 2.5kB src/app.js
+npm notice 491B src/counter.js
+npm notice 647B src/server.js
+npm notice 669B test-results.xml
+npm notice 1.4kB test/app.test.js
+npm notice Tarball Details
+npm notice name: ait-devops-demo
+npm notice version: 1.0.0
+npm notice filename: ait-devops-demo-1.0.0.tgz
+npm notice package size: 3.6 kB
+npm notice unpacked size: 8.4 kB
+npm notice shasum: fd403620539de3b451f886007fe9d7202aec93cd
+npm notice integrity: sha512-cNS+KjT6Yv/1Z[...]sDnR0IOesHikQ==
+npm notice total files: 10
+npm notice
+ait-devops-demo-1.0.0.tgz
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+CI passed: version 1.0.1 is ready
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+Completed ait-demo-pipeline #1 : SUCCESS
+

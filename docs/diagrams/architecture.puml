@@ -1,6 +1,5 @@
 @startuml architecture
 !include _style.iuml
-skinparam defaultFontSize 19
 skinparam componentStyle rectangle
 skinparam component {
   BackgroundColor #FFFFFF
@@ -12,7 +11,6 @@ skinparam node {
   BorderColor #0F4C5C
   BorderThickness 1.6
   FontStyle bold
-  FontSize 16
 }
 skinparam database {
   BackgroundColor #E3F0EF
@@ -23,7 +21,6 @@ skinparam actorBackgroundColor #FFFFFF
 skinparam nodesep 35
 skinparam ranksep 40
 left to right direction
-title DisCharge+ System Architecture (MVP, 3-tier client-server)
 
 actor Patient
 actor Clinician
@@ -32,7 +29,7 @@ node "Presentation Tier: React + Vite + Tailwind (Vercel)" as FE {
   component "Patient Pages\n(en / hi / gu)" as PP
   component "Clinician Dashboard\n& Escalation Queue" as CP
   component "Android App (Capacitor)\nlocal dose reminders" as AND
-  component "API Client\n(JWT in header)" as AC
+  component "API Client\nHTTPS / REST (JSON)\nJWT in header" as AC
 }
 
 node "Application Tier: Node.js + Express (Render)" as BE {
@@ -56,16 +53,16 @@ AND --> AC
 Clinician --> CP
 PP --> AC
 CP --> AC
-AC --> MW : HTTPS / REST (JSON)
+AC --> MW
 MW --> S1
 MW --> S2
 MW --> S3
 MW --> S4
 MW --> S5
 CRON --> S3
-S3 --> S5 : missed critical dose
-S4 --> S5 : red flag
-S5 --> ML : upcoming follow-ups
+S3 --> S5
+S4 --> S5
+S5 --> ML
 S1 --> DB
 S2 --> DB
 S3 --> DB

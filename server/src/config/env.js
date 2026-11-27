@@ -30,4 +30,6 @@ export const env = {
   cronSchedule: process.env.CRON_SCHEDULE || '*/15 * * * *',
   doseGraceMinutes: integer('DOSE_GRACE_MINUTES', 120),
   enableDemoTools: process.env.ENABLE_DEMO_TOOLS === 'true',
+  // Hospital access code a clinician types to create an account. Unset = clinician sign-up is switched off.
+  clinicianSignupCode: nodeEnv === 'test' ? 'TEST-HOSPITAL-CODE' : process.env.CLINICIAN_SIGNUP_CODE || '',
 };

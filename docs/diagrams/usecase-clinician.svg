@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3007" height="1439" viewBox="0 0 3007 1439" font-family="Times New Roman"><rect width="3007" height="1439" fill="#FFFFFF"/><rect x="440" y="20" width="2207.0" height="1389.6" rx="14" fill="none" stroke="#0F4C5C" stroke-width="4"/>
+<text x="1544" y="70" font-size="56" text-anchor="middle" dominant-baseline="central" fill="#1F2A30" font-weight="bold">DisCharge+ System</text>
+<g stroke="#1F2A30" stroke-width="4" fill="#FFFFFF"><circle cx="150" cy="592.0" r="26"/><line x1="150" y1="618.0" x2="150" y2="687.0"/><line x1="105" y1="642.0" x2="195" y2="642.0"/><line x1="150" y1="687.0" x2="112" y2="742.0"/><line x1="150" y1="687.0" x2="188" y2="742.0"/></g>
+<text x="150" y="782" font-size="52" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Clinician</text>
+<polyline points="200,642.0 420,190 650,190" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,308 1245,308" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,426 588,426" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,544 1190,544" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,662 504,662" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,780 1151,780" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,898 480,898" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,1016 1165,1016" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<polyline points="200,642.0 420,1134 638,1134" fill="none" stroke="#1F2A30" stroke-width="3.2"/>
+<g stroke="#1F2A30" stroke-width="4" fill="#FFFFFF"><circle cx="2837.0" cy="966" r="26"/><line x1="2837.0" y1="992" x2="2837.0" y2="1061"/><line x1="2792.0" y1="1016" x2="2882.0" y2="1016"/><line x1="2837.0" y1="1061" x2="2799.0" y2="1116"/><line x1="2837.0" y1="1061" x2="2875.0" y2="1116"/></g>
+<text x="2837" y="1156" font-size="52" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Scheduler</text>
+<line x1="2787.0" y1="1016" x2="2539" y2="1016" stroke="#1F2A30" stroke-width="3.2"/>
+<defs><marker id="open" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1,2 L19,10 L1,18" fill="none" stroke="#1F2A30" stroke-width="2.6"/></marker></defs>
+<text x="1893" y="276" font-size="42" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">«include»</text>
+<line x1="1721" y1="308" x2="2064" y2="308" stroke="#1F2A30" stroke-width="3.2" stroke-dasharray="16 11" marker-end="url(#open)"/>
+<text x="1911" y="512" font-size="42" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">«include»</text>
+<line x1="1776" y1="544" x2="2045" y2="544" stroke="#1F2A30" stroke-width="3.2" stroke-dasharray="16 11" marker-end="url(#open)"/>
+<text x="1935" y="748" font-size="42" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">«extend»</text>
+<line x1="2056" y1="780" x2="1815" y2="780" stroke="#1F2A30" stroke-width="3.2" stroke-dasharray="16 11" marker-end="url(#open)"/>
+<text x="2341" y="1162" font-size="42" text-anchor="start" dominant-baseline="central" fill="#1F2A30">«extend»</text>
+<line x1="2321" y1="1224" x2="2321" y2="1100" stroke="#1F2A30" stroke-width="3.2" stroke-dasharray="16 11" marker-end="url(#open)"/>
+<ellipse cx="780" cy="190" rx="130" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="780" y="190" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Login</text>
+<ellipse cx="1483" cy="308" rx="238" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="1483" y="308" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">View Dashboard</text>
+<ellipse cx="780" cy="426" rx="192" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="780" y="426" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Find Patient</text>
+<ellipse cx="1483" cy="544" rx="293" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="1483" y="544" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Create Discharge Plan</text>
+<ellipse cx="780" cy="662" rx="277" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="780" y="662" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">View Patient Details</text>
+<ellipse cx="1483" cy="780" rx="332" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="1483" y="780" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Manage Escalation Queue</text>
+<ellipse cx="780" cy="898" rx="300" ry="84" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="780" y="870" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Mark Follow-up Done</text>
+<text x="780" y="926" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">/ Close Plan</text>
+<ellipse cx="1483" cy="1016" rx="318" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="1483" y="1016" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Receive Escalation Alert</text>
+<ellipse cx="780" cy="1134" rx="142" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="780" y="1134" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Logout</text>
+<ellipse cx="2321" cy="308" rx="257" ry="84" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="2321" y="280" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Predict Follow-up</text>
+<text x="2321" y="336" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">No-show Risk</text>
+<ellipse cx="2321" cy="544" rx="276" ry="84" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="2321" y="516" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Generate Follow-up</text>
+<text x="2321" y="572" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">&amp; Dose Schedule</text>
+<ellipse cx="2321" cy="780" rx="266" ry="84" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="2321" y="752" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Acknowledge /</text>
+<text x="2321" y="808" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Resolve Escalation</text>
+<ellipse cx="2321" cy="1016" rx="218" ry="84" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="2321" y="988" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Detect Missed</text>
+<text x="2321" y="1044" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Critical Dose</text>
+<ellipse cx="2321" cy="1276" rx="236" ry="52" fill="#FFFFFF" stroke="#0F4C5C" stroke-width="3.6"/>
+<text x="2321" y="1276" font-size="50" text-anchor="middle" dominant-baseline="central" fill="#1F2A30">Raise Escalation</text></svg>

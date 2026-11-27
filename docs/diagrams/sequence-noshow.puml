@@ -1,21 +1,8 @@
 @startuml sequence-noshow
 !include _style.iuml
-skinparam defaultFontSize 17
-skinparam sequence {
-  LifeLineBorderColor #7A8A90
-  ParticipantBorderColor #1E7F8C
-  ParticipantBackgroundColor #EAF7FB
-  ActorBorderColor #20343A
-  ActorBackgroundColor #FFFFFF
-  DatabaseBorderColor #1E7F8C
-  DatabaseBackgroundColor #EAF7FB
-  GroupBorderColor #7A8A90
-  GroupBackgroundColor #F4F7F7
-}
-skinparam responseMessageBelowArrow true
+!include _sequence_style.iuml
 autonumber
 hide footbox
-title Use case: View Dashboard → Predict Follow-up No-show Risk
 
 actor Clinician
 participant "DisCharge+\nWeb App" as App
@@ -24,8 +11,22 @@ participant ":NoShowService" as NS
 participant ":NoShowModel" as ML
 database "MongoDB" as DB
 
-Clinician -> App : open Dashboard
+== Log in (accounts are created by the hospital admin) ==
+Clinician -> App : open DisCharge+
 activate App
+loop until mobile number and password are correct
+  Clinician -> App : log in (mobile, password)
+  App -> DB : find User by mobile number
+  DB --> App : user (passwordHash, role = clinician)
+  App -> App : compare password (bcrypt)
+  opt wrong mobile number or password
+    App --> Clinician : "Phone number or password is wrong"
+  end
+end
+App --> Clinician : JWT token
+
+== Open the dashboard ==
+Clinician -> App : open Dashboard
 App -> Dash : GET /api/dashboard
 activate Dash
 Dash -> DB : find active plans, FollowUps\n(next 7 days), adherence

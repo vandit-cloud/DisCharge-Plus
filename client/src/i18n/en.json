@@ -15,7 +15,9 @@
     "password": "Password",
     "submit": "Log in",
     "newPatient": "New patient?",
-    "register": "Create an account"
+    "register": "Create an account",
+    "clinician": "Clinician?",
+    "clinicianRegister": "Register with hospital code"
   },
   "register": {
     "title": "Create an account",
@@ -32,6 +34,13 @@
     "submit": "Create account",
     "haveAccount": "Already registered?",
     "login": "Log in"
+  },
+  "clinicianRegister": {
+    "title": "Clinician registration",
+    "subtitle": "For the hospital's doctors and nurses",
+    "hospitalCode": "Hospital access code",
+    "hospitalCodeHint": "Ask the hospital admin for this code",
+    "submit": "Create clinician account"
   },
   "gender": {
     "female": "Female",
@@ -53,7 +62,9 @@
     "abha": "An ABHA ID has 14 digits",
     "VALIDATION_FAILED": "Please check what you entered and try again.",
     "FORBIDDEN": "You do not have access to this.",
-    "DOSE_CHANGED": "This medicine was just updated. Please refresh."
+    "DOSE_CHANGED": "This medicine was just updated. Please refresh.",
+    "WRONG_HOSPITAL_CODE": "The hospital access code is wrong",
+    "SIGNUP_CLOSED": "Clinician registration is switched off on this server"
   },
   "nav": {
     "home": "Home",

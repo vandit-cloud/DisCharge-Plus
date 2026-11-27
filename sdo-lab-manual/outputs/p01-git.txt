@@ -1,0 +1,89 @@
+# Step 1: check the installation and the user identity
+$ git --version
+git version 2.50.1.windows.1
+
+$ git config --global user.name
+Vandit
+
+$ git config --global user.email
+vvdoshi20@gmail.com
+
+# Step 2: create the repository
+$ git init -b main
+Initialized empty Git repository in E:/Minor Project/sdo-lab-manual/work/devops-lab/.git/
+
+$ git config core.autocrlf false
+
+$ git status
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+
+# Step 3: first commit
+$ git status --short
+?? README.md
+
+$ git add README.md
+
+$ git status --short
+A  README.md
+
+$ git commit -m "Add README"
+[main (root-commit) 72428fd] Add README
+ 1 file changed, 17 insertions(+)
+ create mode 100644 README.md
+
+# Step 4: add the application code
+$ git status --short
+?? .gitignore
+?? package-lock.json
+?? package.json
+?? src/
+
+$ git add .
+
+$ git commit -m "Add Express demo app"
+[main 47ffde9] Add Express demo app
+ 6 files changed, 1109 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 package-lock.json
+ create mode 100644 package.json
+ create mode 100644 src/app.js
+ create mode 100644 src/counter.js
+ create mode 100644 src/server.js
+
+# Step 5: change a file, see the difference, commit again
+$ git diff
+diff --git a/README.md b/README.md
+index a27883e..0dcc501 100644
+--- a/README.md
++++ b/README.md
+@@ -15,3 +15,5 @@ npm install
+ npm test
+ npm start          # http://localhost:3000
+ ```
++
++Maintained by the BCA Semester 5 DevOps lab, AIT.
+
+$ git commit -am "Add maintainer line to README"
+[main a2211b2] Add maintainer line to README
+ 1 file changed, 2 insertions(+)
+
+# Step 6: view the history
+$ git log --oneline
+a2211b2 Add maintainer line to README
+47ffde9 Add Express demo app
+72428fd Add README
+
+$ git log -1 --stat
+commit a2211b29060dffcf7e671889af7f14b8bd64d180
+Author: Vandit <vvdoshi20@gmail.com>
+Date:   Wed Oct 28 20:29:05 2026 +0530
+
+    Add maintainer line to README
+
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
+

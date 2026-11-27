@@ -16,6 +16,7 @@ const BAD_IDS = ['abc', '123', 'null', '%20', 'aaaaaaaaaaaa' /* 12 chars: Mongo 
 const ROUTES = [
   ['get', '/api/health'],
   ['post', '/api/auth/register'],
+  ['post', '/api/auth/register-clinician'],
   ['post', '/api/auth/login'],
   ['get', '/api/auth/me'],
   ['patch', '/api/auth/me'],

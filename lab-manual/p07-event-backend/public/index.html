@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 0; }
+    .page { max-width: 960px; margin: auto; padding: 20px; }
+    h1 { color: #b03a2e; margin-top: 0; }
+    .types { display: flex; gap: 12px; }
+    .type { flex: 1; padding: 16px; background: #fff; border: 2px solid #ddd; border-radius: 10px; cursor: pointer; text-align: center; }
+    .type.active { border-color: #b03a2e; background: #fdf0ee; }
+    .row { display: flex; gap: 10px; margin: 14px 0; align-items: center; flex-wrap: wrap; }
+    input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; background: #b03a2e; color: #fff; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card { background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 3px 0; font-size: 14px; color: #555; }
+    .tag { display: inline-block; font-size: 11px; background: #eee; padding: 2px 6px; border-radius: 4px; margin: 2px; }
+    #msg { font-weight: bold; }
+    ul.check li { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Event Manager</h1>
+    <div id="types" class="types"></div>
+
+    <div class="row">
+      <input id="title" placeholder="Event name">
+      <label>Guests <input id="guests" type="number" style="width:80px"></label>
+      <input id="date" type="date">
+      <select id="area">
+        <option value="23.0225,72.5714">Ahmedabad (city centre)</option>
+        <option value="23.2156,72.6369">Gandhinagar</option>
+        <option value="22.3072,73.1812">Vadodara</option>
+      </select>
+      <button id="locBtn">Use my location</button>
+      <button id="findBtn">Find Venues</button>
+    </div>
+    <p id="msg"></p>
+
+    <div id="checklist"></div>
+    <div id="venues" class="grid"></div>
+    <h2>Booked Events</h2>
+    <div id="events"></div>
+  </div>
+
+  <script>
+    const API = "/api";
+    let types = {}, selected = "meeting", position = null;
+
+    async function loadTypes() {
+      types = await (await fetch(`${API}/event-types`)).json();
+      renderTypes();
+    }
+
+    function renderTypes() {
+      document.getElementById("types").innerHTML = Object.entries(types)
+        .map(([key, t]) => `<div class="type ${key === selected ? "active" : ""}" onclick="selectType('${key}')">
+                              <b>${t.label}</b><br><small>needs: ${t.needs.join(", ")}</small></div>`)
+        .join("");
+      document.getElementById("guests").value = types[selected].defaultGuests;
+    }
+
+    function selectType(key) { selected = key; renderTypes(); }
+
+    // Browser location (asks the user for permission)
+    document.getElementById("locBtn").onclick = () => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          position = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          showMsg(`Using your location: ${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`, "green");
+        },
+        () => showMsg("Location permission denied, using selected city", "red")
+      );
+    };
+
+    document.getElementById("findBtn").onclick = async () => {
+      const [lat, lng] = position ? [position.lat, position.lng] : document.getElementById("area").value.split(",");
+      const guests = document.getElementById("guests").value;
+      const data = await (await fetch(`${API}/venues/suggest?type=${selected}&guests=${guests}&lat=${lat}&lng=${lng}`)).json();
+
+      document.getElementById("checklist").innerHTML =
+        `<h3>${data.type} checklist</h3><ul class="check">${data.checklist.map((c) => `<li>${c}</li>`).join("")}</ul>
+         <h3>${data.venues.length} venue(s) for ${data.guests} guests</h3>`;
+      document.getElementById("venues").innerHTML = data.venues
+        .map((v) => `<div class="card"><h3>${v.name}</h3>
+            <p>${v.city} &middot; <b>${v.distanceKm} km away</b></p>
+            <p>Capacity ${v.capacity} &middot; Rs. ${v.price.toLocaleString("en-IN")}</p>
+            <p>${v.facilities.map((f) => `<span class="tag">${f}</span>`).join("")}</p>
+            <button onclick="book(${v.id})">Book</button></div>`)
+        .join("");
+    };
+
+    async function book(venueId) {
+      const body = {
+        title: document.getElementById("title").value,
+        type: selected,
+        guests: Number(document.getElementById("guests").value),
+        date: document.getElementById("date").value,
+        venueId,
+      };
+      const res = await fetch(`${API}/events`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      res.ok ? showMsg(`Booked "${data.title}" at ${data.venue}`, "green") : showMsg(data.error, "red");
+      loadEvents();
+    }
+
+    async function loadEvents() {
+      const events = await (await fetch(`${API}/events`)).json();
+      document.getElementById("events").innerHTML = events.length
+        ? `<table border="1" cellpadding="6" style="border-collapse:collapse;background:#fff">
+             <tr><th>#</th><th>Event</th><th>Type</th><th>Date</th><th>Guests</th><th>Venue</th></tr>
+             ${events.map((e) => `<tr><td>${e.id}</td><td>${e.title}</td><td>${types[e.type].label}</td>
+                                  <td>${e.date}</td><td>${e.guests}</td><td>${e.venue}, ${e.city}</td></tr>`).join("")}
+           </table>`
+        : "<p>No events booked yet.</p>";
+    }
+
+    function showMsg(text, color) {
+      const msg = document.getElementById("msg");
+      msg.textContent = text;
+      msg.style.color = color;
+    }
+
+    loadTypes();
+    loadEvents();
+  </script>
+</body>
+</html>

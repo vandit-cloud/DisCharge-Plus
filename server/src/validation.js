@@ -51,6 +51,14 @@ export const registerSchema = z.object({
     .optional(),
 });
 
+export const clinicianRegisterSchema = z.object({
+  fullName: z.string().trim().min(2, 'Enter your full name').max(100),
+  phone,
+  password: z.string().min(8, 'Use at least 8 characters').max(72),
+  preferredLanguage: z.enum(LANGUAGES).default('en'),
+  hospitalCode: z.string().trim().min(1, 'Enter the hospital access code').max(100),
+});
+
 export const loginSchema = z.object({
   phone,
   password: z.string().min(1, 'Enter your password'),

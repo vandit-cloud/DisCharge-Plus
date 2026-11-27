@@ -30,3 +30,6 @@ services:
       # The free plan sleeps when idle, so the cron may not fire; this adds the demo "run sweep now" endpoint.
       - key: ENABLE_DEMO_TOOLS
         value: "true"
+      # Hospital access code for clinician sign-up; set it in the Render dashboard (empty = sign-up off).
+      - key: CLINICIAN_SIGNUP_CODE
+        sync: false

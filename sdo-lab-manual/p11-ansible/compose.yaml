@@ -1,0 +1,23 @@
+# Practical 11: one Ansible control node and two managed Ubuntu servers (reached over SSH)
+services:
+  controller:
+    build:
+      context: .
+      dockerfile: Dockerfile.controller
+    volumes:
+      - .:/ansible
+      - ${KEY_DIR}:/keys:ro
+    environment:
+      ANSIBLE_CONFIG: /ansible/ansible.cfg
+    command: sh -c "mkdir -p /root/.ssh && cp /keys/id_ed25519 /root/.ssh/ && chmod 600 /root/.ssh/id_ed25519 && sleep infinity"
+
+  web1: &server
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+      args:
+        PUBKEY: ${PUBKEY}
+    hostname: web1
+  web2:
+    <<: *server
+    hostname: web2

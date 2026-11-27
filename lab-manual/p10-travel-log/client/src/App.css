@@ -1,0 +1,29 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f5f7fa; color: #222; }
+.app { max-width: 900px; margin: auto; padding: 20px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+header h1 { margin: 0; color: #117a65; }
+header input { flex: 1; }
+input, select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+button { padding: 8px 14px; border: none; border-radius: 6px; background: #117a65; color: #fff; cursor: pointer; }
+
+.share-form { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 16px;
+              display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.share-form h2 { margin: 0; font-size: 18px; }
+.share-form .row { display: flex; gap: 8px; }
+.share-form .row input { flex: 1; }
+.error { color: #c0392b; margin: 0; }
+
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; }
+.post { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.cover { height: 80px; display: flex; align-items: center; justify-content: center;
+         color: #fff; font-size: 26px; font-weight: bold; }
+.body { padding: 14px; }
+.body h3 { margin: 0; }
+.meta { color: #777; font-size: 13px; }
+.like { background: #fdecea; color: #c0392b; }
+.comments { border-top: 1px solid #eee; margin-top: 10px; padding-top: 8px; font-size: 14px; }
+.comments p { margin: 4px 0; }
+.comments form { display: flex; gap: 6px; }
+.comments input:first-child { width: 80px; }
+.comments input:nth-child(2) { flex: 1; }
+.empty { color: #888; }

@@ -1,8 +1,8 @@
-// System flow chart of DisCharge+ (standard flowchart symbols). Render: dot -Tpng -Gdpi=200 flowchart.dot -o flowchart.png
+// System flow chart of DisCharge+ (standard flowchart symbols). Render: dot -Tpng -Gdpi=170 flowchart.dot -o flowchart.png
 digraph flow {
-  graph [fontname="Calibri", nodesep=0.35, ranksep=0.42, splines=ortho, newrank=true];
-  node  [fontname="Calibri", fontsize=15, shape=box, style="filled", fillcolor="#EAF7FB", color="#1E7F8C", penwidth=1.4, margin="0.18,0.08"];
-  edge  [fontname="Calibri", fontsize=13, color="#20343A", arrowsize=0.7];
+  graph [fontname="Times New Roman,", nodesep=0.35, ranksep=0.42, splines=ortho, newrank=true];
+  node  [fontname="Times New Roman,", fontsize=20, shape=box, style="filled", fillcolor="#EAF7FB", color="#1E7F8C", penwidth=1.4, margin="0.18,0.08"];
+  edge  [fontname="Times New Roman,", fontsize=18, color="#20343A", penwidth=1.6, arrowsize=1.0];
 
   start    [label="Start", shape=ellipse, fillcolor="#FFFFFF"];
   open     [label="Open DisCharge+"];

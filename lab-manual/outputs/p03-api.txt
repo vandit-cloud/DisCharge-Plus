@@ -1,0 +1,33 @@
+GET /api/topics
+[
+  "javascript",
+  "nodejs",
+  "html"
+]
+
+GET /api/questions/nodejs  (first question, no answer sent)
+{
+  "id": 1,
+  "question": "Which module is used to create a web server in Node.js?",
+  "options": [
+    "fs",
+    "http",
+    "path",
+    "os"
+  ]
+}
+
+POST /api/submit  {"topic":"nodejs","answers":{"1":1,"2":2,"3":0,"4":1}}
+{
+  "topic": "nodejs",
+  "score": 3,
+  "total": 4,
+  "review": [ ... 4 items, item 3 shown:
+    {
+      "question": "Node.js runs JavaScript using which engine?",
+      "yourAnswer": "SpiderMonkey",
+      "correctAnswer": "V8",
+      "correct": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #e5ddd5; height: 100vh; }
+.app { display: flex; height: 100vh; max-width: 1000px; margin: auto; background: #fff; }
+
+.sidebar { width: 30%; border-right: 1px solid #ddd; padding: 12px; }
+.sidebar h2 { margin-bottom: 10px; color: #075e54; }
+#search { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 16px; margin-bottom: 10px; }
+#contactList { list-style: none; }
+#contactList li { padding: 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; }
+#contactList li:hover { background: #f0f0f0; }
+#contactList li.active { background: #dcf8c6; }
+.unread { background: #25d366; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+
+.chat { flex: 1; display: flex; flex-direction: column; }
+.chat-header { padding: 14px; background: #075e54; color: #fff; }
+#status { font-size: 12px; }
+.messages { flex: 1; padding: 16px; overflow-y: auto; background: #ece5dd; }
+
+.msg { max-width: 65%; padding: 8px 12px; margin-bottom: 10px; border-radius: 8px; clear: both; }
+.msg.sent { background: #dcf8c6; float: right; }
+.msg.received { background: #fff; float: left; }
+.msg .time { display: block; font-size: 10px; color: #777; text-align: right; margin-top: 4px; }
+
+.send-box { display: flex; padding: 10px; background: #f0f0f0; }
+.send-box input { flex: 1; padding: 10px; border: none; border-radius: 20px; }
+.send-box button { margin-left: 8px; padding: 10px 18px; border: none; border-radius: 20px;
+                   background: #075e54; color: #fff; cursor: pointer; }

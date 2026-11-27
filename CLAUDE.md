@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-This is **DisCharge+**, a BCA Sem 5 minor project and TetraTHON 2026 entry.
+This is **DisCharge+**, a BCA Sem 5 minor project. (It began as a TetraTHON 2026 entry; the student dropped
+every TetraTHON reference on 2026-11-24, so do not add it back to the docs, deck or report.)
 
 - **Start every session by reading `docs/SESSION-CONTEXT.md`.** It holds all decisions,
   the MVP scope, the college PPT rules, open questions and next steps.

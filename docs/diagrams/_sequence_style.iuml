@@ -1,0 +1,40 @@
+' Shared look for the sequence diagrams: dark, solid-looking lines so they stay visible on a projector.
+skinparam sequence {
+  LifeLineBorderColor #1F2A30
+  LifeLineBorderThickness 2
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #0F4C5C
+  ParticipantBorderThickness 3
+  ParticipantBackgroundColor #E3F0EF
+  ActorBorderColor #1F2A30
+  ActorBorderThickness 3
+  ActorBackgroundColor #FFFFFF
+  DatabaseBorderColor #0F4C5C
+  DatabaseBorderThickness 3
+  DatabaseBackgroundColor #E3F0EF
+  GroupBorderColor #1F2A30
+  GroupBorderThickness 3
+  GroupBackgroundColor #F4F7F7
+  GroupHeaderFontSize 20
+  DividerBorderColor #1F2A30
+  DividerBorderThickness 2
+  DividerBackgroundColor #E3F0EF
+  DividerFontSize 20
+}
+skinparam DatabaseBackgroundColor #E3F0EF
+skinparam DatabaseBorderColor #0F4C5C
+skinparam responseMessageBelowArrow true
+<style>
+sequenceDiagram {
+  lifeLine {
+    LineColor #1F2A30
+    LineThickness 2.5
+    BackGroundColor #FFFFFF
+  }
+  separator {
+    LineColor #1F2A30
+    LineThickness 2
+  }
+}
+</style>
+hide unlinked
