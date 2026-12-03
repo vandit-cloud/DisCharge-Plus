@@ -37,6 +37,7 @@ E:\Minor Project\                     git repo (initialised, no commits yet)
 ├── README.md                Plan, AI contract (+ 2026-09-30 note), 13 stages, Getting Started
 ├── CLAUDE.md                Pointer for the AI assistant
 ├── render.yaml              Render blueprint for the API
+├── deploy-backup\           README: old live setup, all API env vars, redeploy steps
 ├── server\                  Express API (Node 24, Express 5, Mongoose 9, zod, node-cron)
 │   ├── src\ config, models (9 + enums), rules (symptom codes, red-flag rules, protocols),
 │   │        services (auth, plan, adherence, symptom, escalation, dashboard, riskBand, ruleEngine,
@@ -169,6 +170,8 @@ Key rules:
 ## 8. Known inconsistencies to fix
 
 - Docs 03, 04, 05 and 06 still describe the full 18-entity / 4-role system (by design: full vision).
+- Report, deck, diagrams and docs 01/02/09–11 still name Render as the API host (left as is on 2026-11-29;
+  update them once the new host is chosen).
 - The `data-model.md` header still says "DRAFT — awaiting review" although its decisions are locked.
 - The class diagram lists methods such as `Patient.computeRiskBand()` and `Prescription.generateDoses()`;
   in the code these are service functions (`riskBand.js`, `doseGenerator.js`). Fine to explain in the viva,
@@ -176,6 +179,8 @@ Key rules:
 
 ## 9. Next steps (in order)
 
+00. **Redeploying on a new Render account (2026-12-03):** student creates the Blueprint, then sends the new API URL;
+   if it changed, update Vercel `VITE_API_URL`, `client/.env.android` (+ rebuild APK), the pinger and these docs.
 0. Deck is on the FINAL PDF (28 slides since 2026-11-24: two use case + two sequence slides). Deployed + Atlas reseeded 2026-11-20. Still: rebuild the APK (redesign not in it yet), reseed Atlas again 1-2 days before the demo, align `01-project-profile.md` with the title.
    Project report done (`docs/documentation/`): student checks names/guide, hand-fills certificate date/place/signatures.
 1. Student reads the code in the order listed in `LEARNING_LOG.md` (2026-09-30 entry) and reviews `DECISIONS.md`.
@@ -552,3 +557,20 @@ Key rules:
   (hi/gu wording needs a native check); client build OK. Browser-checked: wrong code refused, right code opens /d.
   Screenshots `register-clinician.png` (new) and both login shots retaken (they now show the clinician link); deck gets
   "Clinician Side: Registration" after the login slide (36 slides). Local DB reseeded afterwards. Not committed.
+
+### 2026-11-29 — Render removed, project local-only
+- Student: the Render account belongs to a client project (free hours used up; buying the $7 plan for the
+  client), so the DisCharge+ Render setup must go. Keep the project local until the student asks to go live again
+  on another account.
+- `render.yaml` moved to `deploy-backup/render.yaml` (Render only reads a root `render.yaml`, so the repo no longer
+  carries a live Blueprint). `deploy-backup/README.md` records the old URLs, every API env var (no secrets; the Atlas
+  string stays in git-ignored `server/.env`) and the redeploy steps (API, Vercel `VITE_API_URL`, APK, pinger).
+- Student does in the Render dashboard: delete service `discharge-api` (and `discharge-api-bhpc` if left), delete
+  the Blueprint, remove the repo from the Render GitHub app; turn off the cron-job.org pinger. Atlas untouched.
+- README deploy line and `.env.android` note the local-only state. No app code changed.
+
+### 2026-12-03 — Redeploy on a new Render account
+- Student will set up Render again on a different account. `render.yaml` moved back to the repo root (it was never
+  pushed in `deploy-backup/`); `deploy-backup/README.md` stays as the runbook. Local-only notes in README,
+  `.env.android` and §9 updated. Next: student creates the Blueprint (MONGODB_URI from `server/.env` ATLAS_URI,
+  CLIENT_ORIGIN, CLINICIAN_SIGNUP_CODE), checks Atlas Network Access 0.0.0.0/0, sends the new API URL.

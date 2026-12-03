@@ -364,7 +364,7 @@ npm run dev                 # http://localhost:5173
 
 **Checks:** `cd server && npm test` (81 tests, uses an in-memory MongoDB; the first run downloads it) · `cd client && npm run build` · `cd client && npm run check:i18n` (every English text has Hindi and Gujarati).
 
-**Deploy:** API on Render with `render.yaml` (set `MONGODB_URI` to Atlas and `CLIENT_ORIGIN` to the Vercel URL); web app on Vercel with root `client/` and `VITE_API_URL=https://<your-api>.onrender.com/api`. The free Render plan sleeps, so during a demo use the clinician-only `POST /api/dev/run-sweep` to run the missed-dose check on demand.
+**Deploy:** *Redeploy steps and every API variable are in `deploy-backup/README.md`.* API on Render with `render.yaml` (set `MONGODB_URI` to Atlas and `CLIENT_ORIGIN` to the Vercel URL); web app on Vercel with root `client/` and `VITE_API_URL=https://<your-api>.onrender.com/api`. The free Render plan sleeps, so during a demo use the clinician-only `POST /api/dev/run-sweep` to run the missed-dose check on demand.
 
 **Demo script (3 minutes):** log in as Kantaben (Gujarati home, sun path, a missed dose on day 3) → report "short of breath" → urgent result → log in as Dr. Mehta → she is high risk on the dashboard → open her escalation, see the rules that fired → acknowledge → resolve with notes.
 
