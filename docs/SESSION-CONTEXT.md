@@ -179,8 +179,8 @@ Key rules:
 
 ## 9. Next steps (in order)
 
-00. **Redeploying on a new Render account (2026-12-03):** student creates the Blueprint, then sends the new API URL;
-   if it changed, update Vercel `VITE_API_URL`, `client/.env.android` (+ rebuild APK), the pinger and these docs.
+00. **Live again on a new Render account (2026-12-03): API https://discharge-api-hpvy.onrender.com** (health ok, db up,
+   CORS ok). Student still: Vercel `VITE_API_URL` + redeploy, rebuild APK (`.env.android` updated), repoint pinger.
 0. Deck is on the FINAL PDF (28 slides since 2026-11-24: two use case + two sequence slides). Deployed + Atlas reseeded 2026-11-20. Still: rebuild the APK (redesign not in it yet), reseed Atlas again 1-2 days before the demo, align `01-project-profile.md` with the title.
    Project report done (`docs/documentation/`): student checks names/guide, hand-fills certificate date/place/signatures.
 1. Student reads the code in the order listed in `LEARNING_LOG.md` (2026-09-30 entry) and reviews `DECISIONS.md`.
@@ -574,3 +574,6 @@ Key rules:
   pushed in `deploy-backup/`); `deploy-backup/README.md` stays as the runbook. Local-only notes in README,
   `.env.android` and §9 updated. Next: student creates the Blueprint (MONGODB_URI from `server/.env` ATLAS_URI,
   CLIENT_ORIGIN, CLINICIAN_SIGNUP_CODE), checks Atlas Network Access 0.0.0.0/0, sends the new API URL.
+- Blueprint created: API is https://discharge-api-hpvy.onrender.com (old name was taken). `/api/health` gives
+  `{"status":"ok","db":"up"}`; CORS preflight from the Vercel origin allowed. URL updated in `client/.env.android`,
+  `.env.example`, `deploy-backup/README.md`, §9. Report/deck/diagrams do not contain the URL (they only name Render).

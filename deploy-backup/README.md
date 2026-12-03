@@ -1,7 +1,7 @@
 # Deploy backup and redeploy runbook
 
-> 2026-12-03: being redeployed on a new Render account; `render.yaml` is back at the repo root.
-> The table below is the old setup (until 2026-11-29).
+> **Live again since 2026-12-03** on a new Render account: API **https://discharge-api-hpvy.onrender.com**
+> (health `/api/health`). `render.yaml` is at the repo root. The table below is the old setup (until 2026-11-29).
 
 The Render service was taken down on 2026-11-29 because the Render account belongs to a client
 project and needs a clean workspace. Everything needed to go live again is recorded here.
